@@ -84,7 +84,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/menu-main.jpg" alt="ESP32-DIV V2 main menu with WiFi, 2.4GHz, Bluetooth, SubGHz, More, DroneX, Tools, Settings and About tiles" width="420"/>
 
-*Main menu of the current firmware. DroneX occupies the third row, first tile; Drone and HaleHound are reached from the More menu.*
+*Main menu of the current firmware. DroneX occupies the second row, third tile; Drone and HaleHound are reached from the More menu.*
 
 ### More menu
 
@@ -108,7 +108,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/feature-halehound.jpg" alt="HaleHound menu page 1 of 3 with Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, 2.4GHz Spectrum and IOT Recon, all READY" width="420"/>
 
-*HaleHound page 1/3. Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, 2.4GHz Spectrum, and IOT Recon all report READY; Back / Next / Open / Prev / Page are on the touch bar.*
+*HaleHound Menu. Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, 2.4GHz Spectrum, and IOT Recon all report READY; Back / Next / Open / Prev / Page are on the touch bar.*
 
 ### Predator
 
