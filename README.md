@@ -74,7 +74,7 @@ All RID tools decode **ASTM F3411**, **GB 46750-2025**, and **DJI proprietary Dr
 
 HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Test, IOT Recon, Deauther & EAPOL, Auth Flood, WiFi Stations, WiFi Beacon, KARR, Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, Spectrum, Probe Sniffer, Full Spectrum, and RFID Classic.
 
-> **HaleHound is restricted to devices manufactured by Cirket.** The entry is gated by the device MAC whitelist in `rid_feature_lock.h`; on any other unit the menu only shows a licence notice and no module is loaded.
+> **HaleHound is restricted to devices manufactured by Cirket.** The entry is gated by the device MAC whitelist; on any other unit the menu only shows a licence notice and no module is loaded.
 
 ---
 
@@ -84,7 +84,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/menu-main.jpg" alt="ESP32-DIV V2 main menu with WiFi, 2.4GHz, Bluetooth, SubGHz, More, DroneX, Tools, Settings and About tiles" width="420"/>
 
-*Main menu of the current firmware. DroneX occupies the third row, first tile; Drone and HaleHound are reached from the More menu.*
+*Main menu of the current firmware. DroneX occupies the second row, third tile; Drone and HaleHound are reached from the More menu.*
 
 ### More menu
 
