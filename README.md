@@ -56,7 +56,7 @@ This SilentFOX edition adds a dedicated **drone Remote ID (RID)** toolchain, inc
 | **More** | IR remote tools, RFID/NFC (8 tools), GPS tools, **Drone** submenu (4 tools), HaleHound (17 modules) |
 | **DroneX** | Continuous BLE + Wi-Fi Remote ID detection, target tracking, alerts, black/white lists, SD track logs, browser dashboard (mobile `/m` and PC `/pc` layouts), and the DroneRX phone app |
 | **Tools** | Serial Monitor, Update Firmware (Web OTA / SD), Touch Calibrate, SD File Manager, DEV Info |
-| **Settings / About** | Theme, brightness, five NeoPixel effects with three brightness levels, background auto-scan, persistent settings, version and credits |
+| **Settings / About** | Theme, brightness, five NeoPixel effects with three brightness levels, Idle AutoScan, persistent settings, version and credits |
 
 ### Drone Remote ID
 
@@ -86,17 +86,53 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 *Main menu of the current firmware. DroneX occupies the third row, first tile; Drone and HaleHound are reached from the More menu.*
 
+### More menu
+
+<img src="docs/images/menu-more.jpg" alt="More menu with IR Remote, RFID/NFC, GPS, Drone, HaleHound and Main Menu tiles" width="420"/>
+
+*More menu: IR Remote, RFID/NFC, GPS, Drone, HaleHound, and a Main Menu shortcut. The Drone submenu opens directly on every device; HaleHound remains gated by the device MAC whitelist.*
+
 ### Tools menu
 
 <img src="docs/images/menu-tools.jpg" alt="Tools menu showing Serial Monitor, Update Firmware, Touch Calibrate and SD File Manager" width="420"/>
 
 *Tools menu: serial monitor, firmware update, touch calibration, and the SD card file manager. In v1.9.1 the two RID tools are no longer here; they moved to More > Drone.*
 
+### Settings
+
+<img src="docs/images/menu-settings.jpg" alt="Settings screen with Brightness 87, Dark theme, Cyan accent, Marquee LED mode, Low LED brightness and Idle AutoScan ON" width="420"/>
+
+*Settings: brightness, Dark/Light theme, accent colour, LED mode and brightness, and the Idle AutoScan switch (row 6). Back / Save / Reboot are on the touch bar.*
+
 ### HaleHound module list
 
-<img src="docs/images/feature-halehound.jpg" alt="HaleHound module list with Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, Spectrum and EAPOL Capture" width="420"/>
+<img src="docs/images/feature-halehound.jpg" alt="HaleHound menu page 1 of 3 with Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, 2.4GHz Spectrum and IOT Recon, all READY" width="420"/>
 
-*HaleHound module list. Every module reports READY from the shared list; the Stations scanner is the newest entry.*
+*HaleHound page 1/3. Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, 2.4GHz Spectrum, and IOT Recon all report READY; Back / Next / Open / Prev / Page are on the touch bar.*
+
+### Predator
+
+<img src="docs/images/feature-predator.jpg" alt="Predator BLE device list with names, addresses, UNK/AUD tags, RSSI and Found 11" width="420"/>
+
+*Predator lists nearby BLE devices with name, address, tag (UNK / AUD) and RSSI; this sweep found 11. Back / Next / View / Prev / Scan are on the touch bar.*
+
+### Full Spectrum
+
+<img src="docs/images/feature-full-spectrum.jpg" alt="Full Spectrum screen with JAMMED banner, WiFi 3%, 2.4G 0%, Sub 83%, peak readings and time-sliced warning" width="420"/>
+
+*Full Spectrum aggregates Wi-Fi, 2.4 GHz and Sub-GHz activity in one view. This capture shows JAMMED with Sub 83%, WiFi 3% and 2.4G 0%; it is time-sliced rather than simultaneous, and short pulses can be missed between polls.*
+
+### EAPOL Capture
+
+<img src="docs/images/feature-eapol-capture.jpg" alt="EAPOL Capture screen with AP SilentFOX, BSSID, TX paused state, EAPOL 118 and Full HS 2/2" width="420"/>
+
+*EAPOL Capture tracks WPA handshakes for the selected AP. The header shows AP, BSSID and channel; the body shows the EAPOL frame count, Full HS 2/2, and per-client message counters. RIGHT saves a PCAP, CENTER returns to the list, UP switches to burst.*
+
+### Deauther & EAPOL
+
+<img src="docs/images/feature-eapol-page.jpg" alt="EAPOL page of the HaleHound Deauther and EAPOL module" width="420"/>
+
+*The EAPOL page under HaleHound > Deauther & EAPOL shows the handshake capture state for the selected target and lets you save captured frames as PCAP.*
 
 ### AirTag Scream
 
@@ -128,11 +164,35 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 *Stations lists associated clients with their MAC, RSSI, and parent access point. The header shows the total client count and the active channel mode, a pinned row is marked `[>]`, and the footer reports the current scan channel and total stations. Back / Next / Info / Prev / Stop are on the touch bar.*
 
+### HaleHound Stations detail
+
+<img src="docs/images/feature-halehound-station-detail.jpg" alt="Stations detail page with STATION INFO GOOD, MAC, AP vendor, RSSI, channel, frames, AP BSSID, TX counters and CLOSE/STOP/PIN/AP FLT buttons" width="420"/>
+
+*Opening a Stations row shows STATION INFO: MAC, AP/vendor, RSSI, channel, frame count, seen time, parent AP BSSID, association reason, and TX ok/fail counters. CLOSE, STOP, PIN and AP FLT are available in the panel; the footer reports the ATK channel and TX count.*
+
 ### Auth Flood
 
 <img src="docs/images/feature-auth-flood.jpg" alt="Auth Flood screen showing target AP, BSSID, virtual station count and transmit statistics" width="420"/>
 
 *Auth Flood target selection. All offensive modules are restricted to authorized testing.*
+
+### More > Drone submenu
+
+<img src="docs/images/menu-drone.jpg" alt="More > Drone submenu with RID Scanner, RID Spoof, Drone Deauth and Drone Jelly" width="420"/>
+
+*More > Drone submenu: RID Scanner, RID Spoof, Drone Deauth and Drone Jelly. All four open directly on every device; this layer no longer requires a device license.*
+
+### Drone RID Scan
+
+<img src="docs/images/feature-rid-scan.jpg" alt="RID Scan screen with WIFI/AUTO/CH 7 selector, DRN 20 ON 20 99 pkt, scanning time and identity list with MAC and RSSI" width="420"/>
+
+*RID Scan: WIFI / AUTO / CH 7 selector, RID WIFI CH-7 AUTO, DRN 20 ON 20 with 99 packets, and the identity list (MAC, RSSI, channel). Ch- / Lock / Exit / Page / Ch+ are on the touch bar.*
+
+### Drone Deauth
+
+<img src="docs/images/feature-drone-deauth.jpg" alt="Drone Deauth page for selective deauthentication of Wi-Fi drone control links" width="420"/>
+
+*Drone Deauth performs selective deauthentication against Wi-Fi drone control links. It opens without a device license; use it only against links you are authorized to test.*
 
 ### Drone Jelly
 
@@ -151,6 +211,18 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 <img src="docs/images/feature-24ghz-scanner.jpg" alt="2.4 GHz Scanner RF status panel with peak frequency, mapped Wi-Fi channel, activity and a 2.400-2.500 GHz spectrum chart" width="420"/>
 
 *2.4 GHz Scanner. The RF Status panel shows the peak frequency, the matching Wi-Fi channel, signal strength, the number of active channels, the configured range (2.4-2.483 GHz, 128 channels), and the monitoring state; the spectrum chart spans 2.400-2.500 GHz. Cal / Scan / Exit are on the touch bar.*
+
+### Replay Hunt (Sub-GHz)
+
+<img src="docs/images/feature-replay-hunt.jpg" alt="Replay Hunt screen with 1/15 counter and named 433 MHz captures such as Rolling Code, RF500-FM, Gate-Garage433 and Car-Alarm433" width="420"/>
+
+*Replay Hunt lists saved captures with a preset name, frequency and tag (for example Rolling Code 433.98, Gate-Garage433, Car-Alarm433 and Car-frequency 433.42). UP/DN move, RIGHT selects, LEFT goes back.*
+
+### BLE Rubber Ducky
+
+<img src="docs/images/feature-ble-rubber-ducky.jpg" alt="BLE Rubber Ducky screen with BLE not connected, SD OK, script 6/8 and Chrome open url, Chrome search, Dialer digits and Type only url entries" width="420"/>
+
+*BLE Rubber Ducky: BLE not connected, SD OK, script 6/8. Entries include Chrome open url, Chrome search, Dialer digits and Type only url (1 KB each). Double-tap to execute; Exit / Next / Open / Prev / Reload are on the touch bar.*
 
 ### DroneX on-device RID detector
 
