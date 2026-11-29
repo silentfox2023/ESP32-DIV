@@ -84,7 +84,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/menu-main.jpg" alt="ESP32-DIV V2 main menu with WiFi, 2.4GHz, Bluetooth, SubGHz, More, DroneX, Tools, Settings and About tiles" width="420"/>
 
-*Main menu of the current firmware. DroneX occupies the second row, third tile; Drone and HaleHound are reached from the More menu.*
+*Main menu of the current firmware. DroneX occupies the third row, first tile; Drone and HaleHound are reached from the More menu.*
 
 ### More menu
 
@@ -106,21 +106,21 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 ### HaleHound module list
 
-<img src="docs/images/feature-halehound.jpg" alt="HaleHound menu page 1 of 3 with Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, 2.4GHz Spectrum and IOT Recon, all READY" width="420"/>
+<img src="docs/images/feature-halehound.jpg" alt="HaleHound menu bundling 17 wireless experiment modules" width="420"/>
 
-*HaleHound Menu. Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, 2.4GHz Spectrum, and IOT Recon all report READY; Back / Next / Open / Prev / Page are on the touch bar.*
+*HaleHound bundles 17 wireless experiment modules behind a single menu: hardware and environment checks (Radio Test, IOT Recon), BLE discovery and analysis (Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream), passive monitoring (Guardian, 2.4GHz Spectrum, Spectrum, Full Spectrum, Probe Sniffer), Wi-Fi attack and capture (Deauther & EAPOL, Auth Flood, WiFi Stations, WiFi Beacon, KARR), and RFID (RFID Classic). Next / Prev / Page move between the three pages; Open launches the selected module.*
 
 ### Predator
 
-<img src="docs/images/feature-predator.jpg" alt="Predator BLE device list with names, addresses, UNK/AUD tags, RSSI and Found 11" width="420"/>
+<img src="docs/images/feature-predator.jpg" alt="Predator BLE device scanner listing nearby advertisers with name, address, category tag and RSSI" width="420"/>
 
-*Predator lists nearby BLE devices with name, address, tag (UNK / AUD) and RSSI; this sweep found 11. Back / Next / View / Prev / Scan are on the touch bar.*
+*Predator scans nearby BLE advertisers and lists each device with its name, address, category tag and RSSI. Back / Next / View / Prev / Scan are on the touch bar for browsing and rescanning.*
 
 ### Full Spectrum
 
-<img src="docs/images/feature-full-spectrum.jpg" alt="Full Spectrum screen with JAMMED banner, WiFi 3%, 2.4G 0%, Sub 83%, peak readings and time-sliced warning" width="420"/>
+<img src="docs/images/feature-full-spectrum.jpg" alt="Full Spectrum multi-band activity view for Wi-Fi, 2.4 GHz and Sub-GHz with a jamming indication" width="420"/>
 
-*Full Spectrum aggregates Wi-Fi, 2.4 GHz and Sub-GHz activity in one view. This capture shows JAMMED with Sub 83%, WiFi 3% and 2.4G 0%; it is time-sliced rather than simultaneous, and short pulses can be missed between polls.*
+*Full Spectrum aggregates Wi-Fi, 2.4 GHz and Sub-GHz activity in one view, with per-band bars for relative load and peak readings for the dominant frequency. It raises a jamming banner when the combined energy is abnormal. Sampling is time-sliced rather than simultaneous, so very short pulses can be missed between polls.*
 
 ### EAPOL Capture
 
@@ -184,9 +184,9 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 ### Drone RID Scan
 
-<img src="docs/images/feature-rid-scan.jpg" alt="RID Scan screen with WIFI/AUTO/CH 7 selector, DRN 20 ON 20 99 pkt, scanning time and identity list with MAC and RSSI" width="420"/>
+<img src="docs/images/feature-rid-scan.jpg" alt="RID Scan Remote ID detection over Wi-Fi and BLE with channel selection and an identity list" width="420"/>
 
-*RID Scan: WIFI / AUTO / CH 7 selector, RID WIFI CH-7 AUTO, DRN 20 ON 20 with 99 packets, and the identity list (MAC, RSSI, channel). Ch- / Lock / Exit / Page / Ch+ are on the touch bar.*
+*RID Scan detects Remote ID broadcasts over Wi-Fi and BLE. Choose WIFI, AUTO or a fixed channel, lock onto a target, and page through the identity list showing MAC, RSSI and channel. Ch- / Lock / Exit / Page / Ch+ are on the touch bar.*
 
 ### Drone Deauth
 
@@ -220,9 +220,9 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 ### BLE Rubber Ducky
 
-<img src="docs/images/feature-ble-rubber-ducky.jpg" alt="BLE Rubber Ducky screen with BLE not connected, SD OK, script 6/8 and Chrome open url, Chrome search, Dialer digits and Type only url entries" width="420"/>
+<img src="docs/images/feature-ble-rubber-ducky.jpg" alt="BLE Rubber Ducky Bluetooth keyboard emulation with Ducky Script payloads loaded from SD" width="420"/>
 
-*BLE Rubber Ducky: BLE not connected, SD OK, script 6/8. Entries include Chrome open url, Chrome search, Dialer digits and Type only url (1 KB each). Double-tap to execute; Exit / Next / Open / Prev / Reload are on the touch bar.*
+*BLE Rubber Ducky emulates a Bluetooth keyboard and runs Ducky Script payloads loaded from the SD card. The list shows the available scripts; double-tap to execute one, and use Exit / Next / Open / Prev / Reload to browse, open or reload them.*
 
 ### DroneX on-device RID detector
 
