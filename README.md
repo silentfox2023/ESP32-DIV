@@ -690,6 +690,19 @@ Do not interrupt power during the update; the bootloader falls back to the previ
 
 ---
 
+## How to get HaleHound and DroneX
+
+HaleHound ships with the hardware — no key, no extra purchase. It runs on any unit we manufacture, including the older ESP32-DIV v2.0 board (5 antennas, no GPS/NFC), so you don't need the GPS/NFC revision to use it.
+
+DroneX is a paid add-on: **USD 29 for an activation key.**
+
+- Purchase: https://www.celonixlab.com/products/dronex-module-activation-key-for-esp32-div-digital-code-only
+**- Activation keys are bound to a specific device.** A key issued for one unit will not activate another one, and it can't be transferred on its own — so please order for the device you actually intend to use.
+**- Replacing a board?** Send the order number and payment record for the original purchase, plus the MAC address of the new unit, and the activation gets moved over to that device.
+**- At checkout,** enter the email address you want the activation file sent to. This is a digital code only — nothing ships — and the activation file is sent to that address **within 24 hours of your order.**
+- Once it arrives, follow the activation steps included with the file. If it doesn't take on your unit, post here with your board revision and firmware version.
+Hardware note: the v2.0 board currently listed on Tindie supports both features. If a store shows out of stock, ask here before buying from a reseller, so you don't end up with a key that doesn't match the device you have.
+
 ## Licensing and restricted features
 
 Only **More > HaleHound** is restricted. **More > Drone** no longer performs a device authorization check and opens directly on every device.
