@@ -11,6 +11,7 @@
 | --- | --- | --- | --- | --- |
 | Verified working | P0 (closed) | NAN reception | [#5](https://github.com/silentfox2023/ESP32-DIV/issues/5) (closed) | No action needed; two-unit mutual test passed |
 | Fixed / verified | P1 | DroneX web streaming chunking blocks the main loop (loop freeze) | Local record | Fixed this round and flash-verified; see Section 3 |
+| Next version | P1 | AP mode `/pc` heavy load drops free heap by about 31K in one step | [#11](https://github.com/silentfox2023/ESP32-DIV/issues/11) | Add a VERBOSE probe to locate the 31K owner, then choose capping / pagination / throttling |
 | Next version | P1 | Occasional first-connection failure in AP mode | [#6](https://github.com/silentfox2023/ESP32-DIV/issues/6) | Collect association / DHCP logs; run an AP-only / APSTA comparison |
 | Next version | P2 | Targets without a valid SN cannot be merged across links | [#7](https://github.com/silentfox2023/ESP32-DIV/issues/7) | Evaluate a conservative second criterion; do not merge by MAC |
 | Next version | P2 | RID Spoof exit does not call `esp_wifi_stop` / does not restore STA | [#8](https://github.com/silentfox2023/ESP32-DIV/issues/8) | Unify with the shared Wi-Fi session layer |
@@ -138,7 +139,32 @@ Open a separate cleanup batch, enable `-Wall -Wextra`, fix by category, and do n
 
 None. Keep the issue as a public decision record; the implemented RID paths remain Wi-Fi Beacon, NAN, and BLE ODID.
 
-## 9. Related documentation
+## 9. AP mode `/pc` heavy load drops free heap by about 31K (P1, next version)
+
+**Symptom**
+
+- In AP mode, running the heavy `/pc` workload makes free heap drop in a single step from about 42K to 7.7-9.0K (about 31K) between 11:26:10 and 11:26:25, after which it plateaus.
+- In the same boot cycle, switching to STA + `/m` and running the same functions (RID receive/transmit, viewing and deleting history) keeps the heap stable at about 40K, indicating recoverable temporary TX/driver buffers rather than a leak.
+
+**Current assessment**
+
+- The likely trigger is the 15-20KB maximum response burst from `/api/history`, which expands the buffer pool.
+
+**Risk**
+
+- A further large request during the trough may fail allocation and the connection may be dropped.
+
+**Status**
+
+- Deferred to the next version.
+
+**Next steps**
+
+Add a zero-risk VERBOSE probe first (print `free` and `blk` before and after `handleClient()`), reproduce `/api/history` once to identify the real owner of the ~31KB, then decide between capping/pagination and throttling. Do not change code before this analysis is complete.
+
+**Related issue:** [#11](https://github.com/silentfox2023/ESP32-DIV/issues/11)
+
+## 10. Related documentation
 
 - Release notes: [GitHub Releases](https://github.com/silentfox2023/ESP32-DIV/releases)
 - Drone feature guide: [Drone_Feature.md](Drone_Feature.md)
