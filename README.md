@@ -6,7 +6,7 @@
 
   <h3>Multi-band wireless research platform &mdash; SilentFOX Edition</h3>
 
-  <p><strong>Firmware v1.9.4 &middot; DroneX 2.1.0 &middot; ESP32-S3</strong></p>
+  <p><strong>Firmware v1.9.5 &middot; DroneX 2.1.0 &middot; ESP32-S3</strong></p>
 
   <p>
     <a href="https://github.com/silentfox2023/ESP32-DIV/releases/latest"><img src="https://img.shields.io/github/v/release/silentfox2023/ESP32-DIV?color=orange&label=firmware" alt="Latest firmware release"/></a>
@@ -43,6 +43,15 @@ This SilentFOX edition adds a dedicated **drone Remote ID (RID)** toolchain, inc
 - **Feedback:** 4 x WS2812 RGB LEDs, buzzer, IP5306 battery management with live voltage and charge state
 - **UI languages:** English on-device UI and English DroneX Web UI (localized variants exist for some companion screens)
 
+### DroneX and Drone highlights (v1.9.5)
+
+- **One aircraft, one row.** RID Scanner merges the Wi-Fi and BLE sightings of the same Remote ID serial number into a single target. When both links are present, the list shows both (for example `1+3`) and the detail page shows the second link's MAC, instead of two duplicate rows.
+- **Wi-Fi scanning that recovers.** After RID Spoof, or any other feature that turns Wi-Fi off, RID Scanner restarts the radio and returns to full Wi-Fi + BLE scanning instead of staying BLE-only.
+- **A detail card made for field use.** Tap any target for a two-page card with the full MAC, second-link MAC, packet count, Basic ID slots, operator ID, position, altitude, speed, heading and timestamps. The centre key is `Back`; physical SELECT returns to the list without accidentally leaving the scanner.
+- **Readouts that make sense.** BLE-only targets no longer show a misleading Wi-Fi channel (`CH --`), large counters switch to `9.9K`, and `ODID ... pkt` states exactly what it counts.
+- **Demo and validation without a real drone.** RID Spoof turns one unit into 10-12 virtual aircraft broadcasting ASTM F3411, GB 46750-2025 and DJI DroneID over Wi-Fi beacons and BLE, so you can test a detector or demonstrate RID reception anywhere.
+- **DroneX: continuous monitoring on device and in a browser.** DroneX runs continuous BLE + Wi-Fi Remote ID detection, tracks and alerts on targets, keeps black/white lists and SD track logs, and serves mobile `/m` and PC `/pc` dashboards over its own hotspot; the DroneRX phone app mirrors the view. Dynamic JSON streaming uses 2 KB chunks again, keeping large target and track lists responsive.
+
 ---
 
 ## Feature overview
@@ -62,8 +71,8 @@ This SilentFOX edition adds a dedicated **drone Remote ID (RID)** toolchain, inc
 
 | Tool | Location | Purpose | Access |
 | --- | --- | --- | --- |
-| **RID Scanner** | More > Drone | Fast, zero-configuration RID detection over Wi-Fi channels 1-13 and BLE | No license required |
-| **RID Spoof** | More > Drone | Multi-protocol RID transmitter simulating up to 12 drones | No license required |
+| **RID Scanner** | More > Drone | Fast, zero-configuration RID detection over Wi-Fi channels 1-13 and BLE; merges Wi-Fi and BLE sightings of the same aircraft into one target and shows both links | No license required |
+| **RID Spoof** | More > Drone | Multi-protocol RID transmitter simulating up to 12 drones for detector validation and demos | No license required |
 | **Drone Deauth** | More > Drone | Selective deauthentication against Wi-Fi drone control links | No license required |
 | **Drone Jelly** | More > Drone | 2.4 GHz carrier / sweep confined to 2400-2525 MHz | No license required |
 | **DroneX** | Main menu | Flagship continuous detection and management platform | Paid ECDSA license |
@@ -74,7 +83,7 @@ All RID tools decode **ASTM F3411**, **GB 46750-2025**, and **DJI proprietary Dr
 
 HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Test, IOT Recon, Deauther & EAPOL, Auth Flood, WiFi Stations, WiFi Beacon, KARR, Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, Spectrum, Probe Sniffer, Full Spectrum, and RFID Classic.
 
-> **HaleHound is restricted to devices manufactured by Cirket.** The entry is gated by the device MAC whitelist; on any other unit the menu only shows a licence notice and no module is loaded.
+> **HaleHound is restricted to devices manufactured by Cirket.** The entry is gated by the device MAC whitelist in `rid_feature_lock.h`; on any other unit the menu only shows a licence notice and no module is loaded.
 
 ---
 
@@ -410,7 +419,7 @@ Since v1.9.2 the 2.4 GHz Scanner uses all three nRF24 modules at the same time, 
 
 Replay Attack and Saved Profiles support all five CC1101 modulations: **2-FSK, GFSK, ASK/OOK, 4-FSK, and MSK**. A valid capture triggers a short buzzer confirmation (2000 Hz for RSSI events, 2600 Hz for DECODE events, 70 ms). Invalid or noisy signals are filtered before they can be saved or transmitted, and CC1101 communication has timeout protection so a missing module cannot hang the boot process.
 
-**Raw replay criteria:** raw waveforms are validated on a 25 us pulse-width histogram. In addition to the top three bins, each bin's +/-1 neighbours are counted, so jitter that splits one pulse across two adjacent bins no longer rejects a valid capture; the capture must still reach 60% coverage with the top bin at 20% or more. Raw capture now runs up to six 400 ms slices and stops at the first slice with 32 or more edges. Capture and criteria were verified against a real 315 MHz short-press remote (Garage-Car 315 preset): the first 400 ms slice hit with `edges=78 changes=78`, shape `n=78 m=57 avg=360 top=87:22%/37:21%/137:10% cov=68% top1=22% ok=1`, so the remaining slices were skipped. The captured waveform could not be replayed end-to-end because the target is a 2014 BMW 5-series rolling-code key, which is mechanically non-replayable; target-side replay with fixed-code (garage / rolling-shutter) remotes is deferred to the v1.9.4 corrected build.
+**Raw replay criteria:** raw waveforms are validated on a 25 us pulse-width histogram. In addition to the top three bins, each bin's +/-1 neighbours are counted, so jitter that splits one pulse across two adjacent bins no longer rejects a valid capture; the capture must still reach 60% coverage with the top bin at 20% or more. Raw capture now runs up to six 400 ms slices and stops at the first slice with 32 or more edges. Capture and criteria were verified against a real 315 MHz short-press remote (Garage-Car 315 preset): the first 400 ms slice hit with `edges=78 changes=78`, shape `n=78 m=57 avg=360 top=87:22%/37:21%/137:10% cov=68% top1=22% ok=1`, so the remaining slices were skipped. The captured waveform could not be replayed end-to-end because the target is a 2014 BMW 5-series rolling-code key, which is mechanically non-replayable; target-side replay with fixed-code (garage / rolling-shutter) remotes is deferred to the v1.9.5 corrected build.
 
 ### More
 
@@ -490,7 +499,7 @@ DroneX is the flagship continuous monitoring platform. It performs time-sliced B
 
 - Decodes **ASTM F3411**, **GB 46750-2025**, and **DJI proprietary DroneID**
 - Displays serial number, operator registration number, position, altitude, horizontal and vertical speed, heading, and pilot location
-- Merges BLE and Wi-Fi observations of the same aircraft
+- Merges BLE and Wi-Fi observations of the same aircraft by Remote ID serial number
 - Keeps up to 6 live targets; the Scan tab shows 3 cards and points to the web UI for the rest
 - Marks a target gray after 8 seconds without an advertisement and removes it after 30 seconds
 - Supports observer mode: send `HOME,<latitude>,<longitude>` over serial to set a protected point; range and bearing are then shown per target and persisted in NVS. `HOME,CLEAR` restores the default observer point `26.4875092, 106.7232399`.
@@ -539,13 +548,15 @@ A successful activation is stored permanently and revalidated on every boot.
 
 ### RID Scanner
 
-RID Scanner is a zero-configuration scanner for field checks. It alternates between a 6.5-second Wi-Fi phase (channels 1-13, 500 ms each) and a 5-second BLE phase, then lists active targets with serial number, latitude/longitude, RSSI, source interface, and channel. Protocol counters show management frames, BLE callbacks, BLE ODID, NAN, RID beacons, DJI, parse failures, all beacons, vendor IEs, and GB frames. A target turns gray after 5 seconds without an advertisement and is removed after 30 seconds.
+RID Scanner is a zero-configuration scanner for field checks. It alternates between a 6.5-second Wi-Fi phase (channels 1-13, 500 ms each) and a 5-second BLE phase, then lists active targets with serial number, latitude/longitude, RSSI and source interface. Wi-Fi and BLE sightings that carry the same serial number are merged into one row: the `IF` column shows both links (for example `1+3`), and the detail page adds a `MAC2` line for the second link. Targets without a valid serial number fall back to a `MACxxxx` label and cannot be merged across links. Protocol counters show management frames, BLE callbacks, BLE ODID, NAN, RID beacons, DJI, parse failures, all beacons, vendor IEs, and GB frames; counters above 9999 switch to a `9.9K` form. A target turns gray after 5 seconds without an advertisement and is removed after 30 seconds.
+
+Opening a target shows a two-page detail card: the first page covers MAC, second-link MAC, packet count, the five Basic ID slots and the system EU fields; the second page covers operator ID, self-description, authentication, position, altitude, speed, heading, area count and timestamps. The centre key is **Back**; physical **SELECT** also returns to the list (it no longer exits the scanner), and the firmware waits for the key to be released before returning.
 
 Two channel modes are available: **AUTO** (default, rotates 1-13) and **LOCK** (stays on one channel for a higher hit rate). On exit the channel is reset to `AUTO / CH1`. Targets on other channels are naturally invisible while locked.
 
-Controls: **LEFT / RIGHT** step the locked channel (pressing either while in AUTO switches to LOCK), **DOWN** toggles AUTO/LOCK, **UP** pages the list, and **SELECT** exits. The touch navigation bar exposes the same actions.
+Controls: **LEFT / RIGHT** step the locked channel (pressing either while in AUTO switches to LOCK), **DOWN** toggles AUTO/LOCK, **UP** pages the list, and **SELECT** exits. The touch navigation bar exposes the same actions. BLE-only rows show `CH --` because a BLE advertisement has no Wi-Fi channel.
 
-If the Wi-Fi driver cannot start, or the heap gate rejects the Wi-Fi allocation, the scanner continues in BLE-only mode and says so on screen.
+If the Wi-Fi driver cannot start, or the heap gate rejects the Wi-Fi allocation, the scanner continues in BLE-only mode. A heap-gate skip shows `BLE only (WiFi skipped)`; the raw free/need figures stay in the serial log. After a feature that stopped Wi-Fi (for example RID Spoof), the scanner now restarts the radio and returns to Wi-Fi + BLE instead of staying BLE-only.
 
 ### RID Spoof
 
@@ -690,17 +701,6 @@ Do not interrupt power during the update; the bootloader falls back to the previ
 
 ---
 
-## How to get DroneX
-
-DroneX is a paid add-on: **USD 29 for an activation key.**
-
-- Purchase: https://www.celonixlab.com/products/dronex-module-activation-key-for-esp32-div-digital-code-only
-- **Activation keys are bound to a specific device.** A key issued for one unit will not activate another one, and it can't be transferred on its own — so please order for the device you actually intend to use.
-- **Replacing a board?** Send the order number and payment record for the original purchase, plus the MAC address of the new unit, and the activation gets moved over to that device.
-- At checkout, enter the email address you want the activation file sent to. This is a digital code only — nothing ships — and the activation file is sent to that address **within 24 hours of your order.**
-- Once it arrives, follow the activation steps included with the file. If it doesn't take on your unit, post here with your board revision and firmware version.
-Hardware note: the v2.0 board currently listed on Tindie supports both features. If a store shows out of stock, ask here before buying from a reseller, so you don't end up with a key that doesn't match the device you have.
-
 ## Licensing and restricted features
 
 Only **More > HaleHound** is restricted. **More > Drone** no longer performs a device authorization check and opens directly on every device.
@@ -730,22 +730,22 @@ Firmware binaries are published on the [Releases](https://github.com/silentfox20
 
 | File | Purpose | Flash address |
 | --- | --- | --- |
-| [`ESP32-DIV-V2-v1.9.4-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.4/ESP32-DIV-V2-v1.9.4-full-16MB.bin) | **Recommended.** Complete image: bootloader, partition table (two application slots), OTA data, and application | `0x0` |
-| [`ESP32-DIV-V2-v1.9.4-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.4/ESP32-DIV-V2-v1.9.4-app.bin) | Application image only, for a device that already has the two-slot layout | `0x10000` |
-| [`sha256sums.txt`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.4/sha256sums.txt) | SHA-256 checksums | - |
+| [`ESP32-DIV-V2-v1.9.5-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.5/ESP32-DIV-V2-v1.9.5-full-16MB.bin) | **Recommended.** Complete image: bootloader, partition table (two application slots), OTA data, and application | `0x0` |
+| [`ESP32-DIV-V2-v1.9.5-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.5/ESP32-DIV-V2-v1.9.5-app.bin) | Application image only, for a device that already has the two-slot layout | `0x10000` |
+| [`sha256sums.txt`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.5/sha256sums.txt) | SHA-256 checksums | - |
 
 ### esptool
 
 Complete image (recommended for a new device, after a full erase, or to restore a device that cannot update itself):
 
 ```
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.4-full-16MB.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.5-full-16MB.bin
 ```
 
 Application-only update (device must already use the `default_8MB` two-slot layout):
 
 ```
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.4-app.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.5-app.bin
 ```
 
 Flashing from **Arduino IDE** works as well: enable **Erase All Flash Before Sketch Upload** and select the 16 MB flash size with the two-OTA-slot partition scheme used by this release.
@@ -817,8 +817,13 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 
 ---
 
-## Recent fixes (v1.9.4)
+## Recent fixes (v1.9.5)
 
+- **RID Scanner gate:** the entry check now distinguishes “driver never initialized” from “driver initialized but stopped”. After RID Spoof, or another feature that turns Wi-Fi off, the scanner restarts the radio with a warm-start heap gate instead of falling back to BLE-only.
+- **RID dual-link merge:** Wi-Fi and BLE sightings with the same Remote ID serial number are merged into one target; the list shows both interfaces (for example `1+3`) and the detail page adds a `MAC2` line.
+- **RID detail page:** centre key `Back`, physical SELECT returns to the list only (and waits for release), two-page layout with an aligned label column, wrapped values, and a BLE `CH --` readout.
+- **RID counters and prompts:** counters above 9999 display as `9.9K`; the info line is labelled `ODID ... pkt`; a heap-gate skip now shows `BLE only (WiFi skipped)` and no longer puts internal free/need estimates on screen.
+- **DroneX web streaming:** dynamic JSON chunks are back to 2048 bytes, which keeps large target and track lists within the AP send budget.
 - **Wi-Fi/BLE coexistence:** a shared netif guard reuses `WIFI_AP_DEF` / `WIFI_STA_DEF` instead of recreating them, and modem sleep follows the BLE state; repeated `duplicate key` errors, coexistence aborts and persistent `80211_tx rc=257` drops are gone.
 - **WiFi Deauther:** idle channel re-checks probe one channel first (about 0.4 s) and fall back to a full scan only on a miss; the re-check timer is rebased to entry and scan completion, and exit takes priority. The periodic 8-10 s freeze is gone, the idle window is above 14.5 s, and Stop-to-exit is under one second.
 - **Packet Monitor:** the PCAP pool is allocated in two tiers with heap-headroom checks (10 slots, or 6 when memory is tight); if neither fits, the feature shows a popup and exits.
@@ -830,6 +835,8 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 
 ## Known limitations
 
+The full v1.9.5 backlog, including current assessment and next-version plans, is tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+
 - **Single radio:** Wi-Fi and BLE features are mutually exclusive while active. A STA connection locks the radio to the router channel, so full-channel Wi-Fi RID scanning is unavailable in STA mode.
 - **STA and Wi-Fi RID:** while STA is connected, promiscuous sniffing stays enabled but the radio is locked to the router channel. Only Wi-Fi RID beacons on that channel are received; BLE RID detection continues normally. Use the DroneX hotspot (AP) for full-channel Wi-Fi RID detection.
 - **DroneX target capacity:** DroneX keeps up to 6 live targets; the Scan tab displays 3 cards and the browser UI shows the full list.
@@ -837,13 +844,15 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 - **RID bands:** 5.8 GHz is not supported by ESP32-S3 hardware. BLE 5 extended advertising is not supported; only legacy BLE advertising is decoded.
 - **Spectrum:** shows 802.11 frame counts rather than calibrated RF energy.
 - **RFID Classic:** UID-level emulation only; authenticated sectors are not answered, and the `0x8C` command path is not hardware-validated.
-- **Wardriver → RID Scanner:** after leaving Wardriver, the RID Scanner falls back to BLE-only until the Wi-Fi side is re-initialised (exit and re-enter, or reboot).
-- **DroneX AP first connection:** a phone connecting to the DroneX hotspot for the first time is dropped once and has to connect a second time.
+- **RID Scanner after another Wi-Fi feature:** resolved in v1.9.5 for the common case where the driver is still initialized but stopped (after RID Spoof or Wardriver). A genuine driver-init failure still falls back to BLE-only. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+- **DroneX AP first connection:** a phone connecting to the DroneX hotspot for the first time may be dropped once and has to connect a second time. This happens at association/DHCP, not in the web server; see [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+- **RID targets without a serial number:** they show a `MACxxxx` placeholder and cannot be merged across Wi-Fi and BLE, so `DRN` can briefly count two rows during the 30-second window.
+- **NAN receive path:** the transmitter reports successful NAN sends, but a receiving unit does not yet count NAN frames. Diagnostics are planned for the next version.
 - **DroneX simulated broadcast gap:** simulated targets have a gap of roughly 10 seconds per round.
 - **Station Scanner count:** the number of stations found is still noticeably lower than in v1.9.2. The station table (96 slots) and hop interval (350 ms) were enlarged in this build; the count itself is still under investigation.
 - **Deauther channel-change window:** if the router changes channel between two 15-second re-checks, deauth frames keep going to the old channel for up to 15 seconds until the next check corrects it.
 - **Packet Monitor write loss:** about 29% of capture slots are dropped when writing PCAP to SD because the card cannot keep up. The waterfall is unaffected, but captures are not guaranteed to be frame-complete.
-- **raw Replay target-side effect:** the six-slice 400 ms capture path and the neighbour-bin criteria were verified with a real 315 MHz remote, but the final transmit effect is unverified - the test target was a 2014 BMW 5-series rolling-code key, which cannot be replayed by design. Fixed-code (garage / rolling-shutter) replay testing is deferred to the v1.9.4 corrected build.
+- **raw Replay target-side effect:** the six-slice 400 ms capture path and the neighbour-bin criteria were verified with a real 315 MHz remote, but the final transmit effect is unverified - the test target was a 2014 BMW 5-series rolling-code key, which cannot be replayed by design. Fixed-code (garage / rolling-shutter) replay testing is deferred to a later release.
 - **HaleHound Guardian heap:** after leaving Guardian, part of the heap is not returned. The feature remains usable; the remaining allocation is planned to be handled in a later release.
 - **HaleHound:** compile-validated; not every module has been hardware-validated. Station Scanner grading and the Deauther frame-form panel have not been tested on hardware.
 - **EAPOL Capture:** purely passive and requires a client to reconnect naturally.
@@ -858,7 +867,7 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 Two causes. If you flashed a binary built from source, make sure the build used **PSRAM=disabled** — with `PSRAM=opi` the PSRAM claims GPIO35/36/37, which the display uses, so the panel stays white. Also use **DIO** flash mode, not QIO or QOUT. If the screen is fine but the USB console stays silent, rebuild with **CDCOn Boot=Enabled** (`CDCOnBoot=cdc`); otherwise `Serial` goes to UART0.
 
 **Web OTA reboots immediately after pressing Update, and the device comes back on the old firmware.**
-The device has a single-slot partition table, so the update has nowhere valid to write. Web OTA and SD Card Update cannot fix this themselves. Flash `ESP32-DIV-V2-v1.9.4-full-16MB.bin` at `0x0` once (or upload from Arduino IDE with **Erase All Flash Before Sketch Upload** enabled); afterwards in-device updates work normally. See [Flashing](#flashing).
+The device has a single-slot partition table, so the update has nowhere valid to write. Web OTA and SD Card Update cannot fix this themselves. Flash `ESP32-DIV-V2-v1.9.5-full-16MB.bin` at `0x0` once (or upload from Arduino IDE with **Erase All Flash Before Sketch Upload** enabled); afterwards in-device updates work normally. See [Flashing](#flashing).
 
 **HaleHound or DroneX shows a license page.**
 The device MAC is not in the HaleHound allowlist, or the DroneX license is missing. More > Drone no longer requires a license; HaleHound uses the MAC allowlist and DroneX uses a separate ECDSA license.
