@@ -847,7 +847,7 @@ The full v1.9.5 backlog, including current assessment and next-version plans, is
 - **RID Scanner after another Wi-Fi feature:** resolved in v1.9.5 for the common case where the driver is still initialized but stopped (after RID Spoof or Wardriver). A genuine driver-init failure still falls back to BLE-only. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 - **DroneX AP first connection:** a phone connecting to the DroneX hotspot for the first time may be dropped once and has to connect a second time. This happens at association/DHCP, not in the web server; see [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 - **RID targets without a serial number:** they show a `MACxxxx` placeholder and cannot be merged across Wi-Fi and BLE, so `DRN` can briefly count two rows during the 30-second window.
-- **NAN receive path:** the transmitter reports successful NAN sends, but a receiving unit does not yet count NAN frames. Diagnostics are planned for the next version.
+- **NAN receive path:** NAN frames are received and parsed into targets and counted into `DRN`. The on-screen `NAN` counter is lower than the theoretical total because Wi-Fi and BLE run in phases and the radio sleeps; a two-unit test measured about 81% of the theoretical count.
 - **DroneX simulated broadcast gap:** simulated targets have a gap of roughly 10 seconds per round.
 - **Station Scanner count:** the number of stations found is still noticeably lower than in v1.9.2. The station table (96 slots) and hop interval (350 ms) were enlarged in this build; the count itself is still under investigation.
 - **Deauther channel-change window:** if the router changes channel between two 15-second re-checks, deauth frames keep going to the old channel for up to 15 seconds until the next check corrects it.
