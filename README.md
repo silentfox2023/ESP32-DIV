@@ -6,7 +6,7 @@
 
   <h3>Multi-band wireless research platform &mdash; SilentFOX Edition</h3>
 
-  <p><strong>Firmware v1.9.5 &middot; DroneX 2.1.0 &middot; ESP32-S3</strong></p>
+  <p><strong>Firmware v1.9.6 &middot; DroneX 2.2.0 &middot; ESP32-S3</strong></p>
 
   <p>
     <a href="https://github.com/silentfox2023/ESP32-DIV/releases/latest"><img src="https://img.shields.io/github/v/release/silentfox2023/ESP32-DIV?color=orange&label=firmware" alt="Latest firmware release"/></a>
@@ -43,7 +43,7 @@ This SilentFOX edition adds a dedicated **drone Remote ID (RID)** toolchain, inc
 - **Feedback:** 4 x WS2812 RGB LEDs, buzzer, IP5306 battery management with live voltage and charge state
 - **UI languages:** English on-device UI and English DroneX Web UI (localized variants exist for some companion screens)
 
-### DroneX and Drone highlights (v1.9.5)
+### DroneX and Drone highlights
 
 - **One aircraft, one row.** RID Scanner merges the Wi-Fi and BLE sightings of the same Remote ID serial number into a single target. When both links are present, the list shows both (for example `1+3`) and the detail page shows the second link's MAC, instead of two duplicate rows.
 - **Wi-Fi scanning that recovers.** After RID Spoof, or any other feature that turns Wi-Fi off, RID Scanner restarts the radio and returns to full Wi-Fi + BLE scanning instead of staying BLE-only.
@@ -51,6 +51,29 @@ This SilentFOX edition adds a dedicated **drone Remote ID (RID)** toolchain, inc
 - **Readouts that make sense.** BLE-only targets no longer show a misleading Wi-Fi channel (`CH --`), large counters switch to `9.9K`, and `ODID ... pkt` states exactly what it counts.
 - **Demo and validation without a real drone.** RID Spoof turns one unit into 10-12 virtual aircraft broadcasting ASTM F3411, GB 46750-2025 and DJI DroneID over Wi-Fi beacons and BLE, so you can test a detector or demonstrate RID reception anywhere.
 - **DroneX: continuous monitoring on device and in a browser.** DroneX runs continuous BLE + Wi-Fi Remote ID detection, tracks and alerts on targets, keeps black/white lists and SD track logs, and serves mobile `/m` and PC `/pc` dashboards over its own hotspot; the DroneRX phone app mirrors the view. Dynamic JSON streaming uses 2 KB chunks again, keeping large target and track lists responsive.
+
+---
+
+## What's new in v1.9.6
+
+**Fixed**
+
+- **Battery gauge stability:** reading the battery gauge could occasionally reboot the device while other features were running. Battery percentage and charge state now stay stable during long sessions.
+- **Status bar:** battery, charge state, Wi-Fi/BLE activity, SD and GPS indicators now keep updating reliably while the screen is otherwise idle.
+- **Replay Attack saving:** a capture that was not decoded no longer blocks the save flow.
+
+**Added**
+
+- **Save raw Sub-GHz signals:** Replay Attack can now store undecoded/raw captures. The naming screen states that the signal is raw, the saved profile uses a `RAW-` prefix, and the result is marked `RAW / undecoded signal`.
+- **Clone SSID captive page:** joining the cloned open network now opens a simple local page automatically, and `192.168.4.1` opens the same page in a browser.
+- **Serial command help:** `HELP` (or `?`) now lists the full command set by category, including `VERBOSE,1` / `VERBOSE,0` to turn detailed diagnostics on or off at runtime.
+
+**Improved**
+
+- **Proto Kill settings:** `UP` / `DOWN` select a row, `LEFT` / `RIGHT` adjust the value, and the centre key saves and exits. `RESET DEF` restores the defaults and then saves and exits.
+- **AirTag Sniffer:** `UP` / `DOWN` scroll the hit list without wrapping, `LEFT` starts or stops scanning, and `RIGHT` clears the list. The touch bar shows the same actions.
+- **Replay Hunt:** a valid decode is now required only when a protocol preset is explicitly selected; other captures can be saved as raw profiles.
+- **Wi-Fi tool hand-over:** leaving the cloned AP releases its local web and DNS ports so the next Wi-Fi tool or DroneX can start cleanly.
 
 ---
 
@@ -419,7 +442,7 @@ Since v1.9.2 the 2.4 GHz Scanner uses all three nRF24 modules at the same time, 
 
 Replay Attack and Saved Profiles support all five CC1101 modulations: **2-FSK, GFSK, ASK/OOK, 4-FSK, and MSK**. A valid capture triggers a short buzzer confirmation (2000 Hz for RSSI events, 2600 Hz for DECODE events, 70 ms). Invalid or noisy signals are filtered before they can be saved or transmitted, and CC1101 communication has timeout protection so a missing module cannot hang the boot process.
 
-**Raw replay criteria:** raw waveforms are validated on a 25 us pulse-width histogram. In addition to the top three bins, each bin's +/-1 neighbours are counted, so jitter that splits one pulse across two adjacent bins no longer rejects a valid capture; the capture must still reach 60% coverage with the top bin at 20% or more. Raw capture now runs up to six 400 ms slices and stops at the first slice with 32 or more edges. Capture and criteria were verified against a real 315 MHz short-press remote (Garage-Car 315 preset): the first 400 ms slice hit with `edges=78 changes=78`, shape `n=78 m=57 avg=360 top=87:22%/37:21%/137:10% cov=68% top1=22% ok=1`, so the remaining slices were skipped. The captured waveform could not be replayed end-to-end because the target is a 2014 BMW 5-series rolling-code key, which is mechanically non-replayable; target-side replay with fixed-code (garage / rolling-shutter) remotes is deferred to the v1.9.5 corrected build.
+**Raw replay criteria:** raw waveforms are validated on a 25 us pulse-width histogram. In addition to the top three bins, each bin's +/-1 neighbours are counted, so jitter that splits one pulse across two adjacent bins no longer rejects a valid capture; the capture must still reach 60% coverage with the top bin at 20% or more. Raw capture now runs up to six 400 ms slices and stops at the first slice with 32 or more edges. Capture and criteria were verified against a real 315 MHz short-press remote (Garage-Car 315 preset): the first 400 ms slice hit with `edges=78 changes=78`, shape `n=78 m=57 avg=360 top=87:22%/37:21%/137:10% cov=68% top1=22% ok=1`, so the remaining slices were skipped. The captured waveform could not be replayed end-to-end because the target is a 2014 BMW 5-series rolling-code key, which is mechanically non-replayable; target-side replay with fixed-code (garage / rolling-shutter) remotes is deferred to a later release.
 
 ### More
 
@@ -639,42 +662,71 @@ HaleHound is a self-contained suite of 17 wireless experiment modules, implement
 
 Connect over USB at **115200 bps** with newline or CRLF line endings. Commands work from any firmware state. Serial input is ignored for the first 5 seconds after boot to avoid startup noise from USB CDC enumeration.
 
+`HELP` (or `?`) prints the complete command set grouped by category. Command names are case-insensitive, and `,` or a space can separate a command from its arguments.
+
 ### System
 
 | Command | Action |
 | --- | --- |
-| `reboot` / `restart` / `rst` | Reboot immediately; pending settings are saved first |
-| `help` / `?` | Print command help |
+| `help` / `?` | Print the full command help |
 | `version` / `ver` | Print firmware version and build time |
+| `reboot` / `restart` / `rst` | Save pending settings and reboot immediately |
 
 ### Diagnostics
 
 | Command | Action |
 | --- | --- |
-| `battery` / `bat` | Battery voltage and percentage |
-| `status` | Battery voltage, free heap, and uptime |
+| `verbose[,]<1\|0\|ON\|OFF>` | Master switch for detailed diagnostics; no argument prints the current state |
+| `scanch <1-13\|all>` | Per-channel active-scan diagnostic; requires `VERBOSE,1` |
+| `hopch <1-13\|all>` | Per-channel beacon/management counter; requires `VERBOSE,1` |
+| `battery` / `bat` | Battery voltage, percentage, and charge state |
+| `status` | Battery voltage, free heap, largest free block, and uptime |
 | `heap` | Free heap and largest free block |
-| `gpioscan` | Scan GPIOs and print a status table |
+| `settings` / `cfg` | Print the current settings (read-only) |
 
-### Wi-Fi status
+### Display and I/O
+
+| Command | Action |
+| --- | --- |
+| `brightness <0-255>` / `bright` | Set the TFT backlight; no argument prints the current value |
+| `tftbench` | Measure full-screen fill throughput |
+| `gpioscan [pin]` | Print a read-only GPIO status table, or inspect one pin |
+| `gpioscan -l <pin> <0\|1>` | Drive one pin for one second |
+| `gpioscan -t <pin> [sec]` | Toggle one pin (default 5 s, maximum 10 s) |
+
+### Storage
+
+| Command | Action |
+| --- | --- |
+| `ls [dir] [all\|n]` / `dir` | List an SD directory (default `/`, 40 entries by default) |
+
+### Network
 
 | Command | Action |
 | --- | --- |
 | `ssid` | Current SoftAP SSID and IP address |
 | `sta` | STA connection state, SSID, RSSI, and IP address |
 
-### DroneX
+### DroneX mode
+
+These commands are available while the DroneX system is running.
 
 | Command | Action |
 | --- | --- |
 | `DRONEXKEY,<license>` | Activate DroneX with a Base32 license |
 | `HOME,<lat>,<lon>` / `HOME,CLEAR` | Set or clear the observer position |
 | `LIST` | Print the current target list |
+| `SIM` | Print simulator status |
 | `SIM START` / `SIM STOP` / `SIM SWAP` / `SIM PAT` | Control the target simulator and its motion pattern |
 | `SIM N <1-3>` | Set the number of simulated targets |
-| `STA,<ssid>,<pass>` / `STA,DISCONNECT` / `STA,CLEAR` | Manage the router STA connection |
+| `SIM DJI <0\|1>` | Enable or disable DJI DroneID injection |
+| `SIM 0200 <0\|1>` | Simulator-only BLE 0x0200 injection (general 0x0200 decoding is not planned) |
+| `STA,<ssid>,<pass>` / `STA,CONNECT` / `STA,DISCONNECT` / `STA,CLEAR` | Manage the router STA connection |
+| `DHCPDBG[,]<1\|0\|ON\|OFF>` | Enable or disable DHCP/deauth capture diagnostics |
+| `TAP <x> <y>` | Inject a touch at pixel coordinates |
+| `BUTTON` / `BTN [sec\|ONCE]` | Read the GPIO/PCF8574 buttons (default 10 s) |
 | `VERBOSE,1` / `VERBOSE,0` | Enable or disable detailed runtime logs |
-| `help` | Show DroneX-specific commands |
+| `help` / `?` | Show DroneX-specific commands |
 
 `gpioscan` labels reserved pins (display, SPI, SD, I2C, USB, PSRAM/flash, serial, boot) and reads the remaining pins with internal pull-ups, reporting HIGH or LOW.
 
@@ -726,27 +778,54 @@ Firmware binaries are published on the [Releases](https://github.com/silentfox20
 
 > **Always prefer the complete image.** In-device updates (Web OTA and SD Card Update) only work when the partition table on the device has two application slots (`app0` / `ota_0` and `app1` / `ota_1`). The complete image carries that table; the application-only image does not. If a device was ever flashed with a single-slot (no-OTA) layout, an in-device update cannot repair it — it aborts and the device reboots back into the old firmware after a couple of seconds. Flashing the complete image at `0x0` once restores the two-slot layout, after which Web OTA and SD Card Update work normally. Repeating the in-device update will never fix this.
 
+### Firmware variants
+
+v1.9.6 is published in two pin-compatible variants built from the same source. Only the microSD chip-select and IR transmitter pins differ:
+
+| Variant | microSD CS | IR TX | When to use |
+| --- | --- | --- | --- |
+| **compat** | GPIO 10 | GPIO 14 | Default for ESP32-DIV V2 hardware with the standard wiring; start here. |
+| **non_compat** | GPIO 20 | GPIO 10 | Use when the microSD card or IR transmitter is wired to the alternative pins (some board revisions and DIY builds). |
+
+If you are unsure, flash **compat** first. A wrong variant usually shows up as a missing SD card or a non-working IR transmitter, not as a boot failure.
+
 ### Release files
 
 | File | Purpose | Flash address |
 | --- | --- | --- |
-| [`ESP32-DIV-V2-v1.9.5-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.5/ESP32-DIV-V2-v1.9.5-full-16MB.bin) | **Recommended.** Complete image: bootloader, partition table (two application slots), OTA data, and application | `0x0` |
-| [`ESP32-DIV-V2-v1.9.5-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.5/ESP32-DIV-V2-v1.9.5-app.bin) | Application image only, for a device that already has the two-slot layout | `0x10000` |
-| [`sha256sums.txt`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.5/sha256sums.txt) | SHA-256 checksums | - |
+| [`ESP32-DIV-V2-v1.9.6-compat-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-compat-full-16MB.bin) | **Recommended (compat).** Complete image: bootloader, partition table (two application slots), OTA data, and application | `0x0` |
+| [`ESP32-DIV-V2-v1.9.6-non_compat-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-non_compat-full-16MB.bin) | **Recommended (non_compat).** Complete image for the alternative SD/IR wiring | `0x0` |
+| [`ESP32-DIV-V2-v1.9.6-compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-compat-app.bin) | compat application image only, for a device that already has the two-slot layout | `0x10000` |
+| [`ESP32-DIV-V2-v1.9.6-non_compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-non_compat-app.bin) | non_compat application image only, for a device that already has the two-slot layout | `0x10000` |
+| [`ESP32-DIV-V2-v1.9.6-sha256sums.txt`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-sha256sums.txt) | SHA-256 checksums for every build artifact | - |
+| [`DroneRX.apk`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/DroneRX.apk) | DroneX phone app (Android companion app) | - |
 
 ### esptool
 
 Complete image (recommended for a new device, after a full erase, or to restore a device that cannot update itself):
 
 ```
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.5-full-16MB.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.6-compat-full-16MB.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.6-non_compat-full-16MB.bin
 ```
 
 Application-only update (device must already use the `default_8MB` two-slot layout):
 
 ```
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.5-app.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.6-compat-app.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.6-non_compat-app.bin
 ```
+
+### Repository tools
+
+The `tools/` directory contains build and distribution helpers:
+
+| Path | Purpose |
+| --- | --- |
+| `tools/esp32-div-flasher/` | Desktop flasher with bundled ESP32 / ESP32-S3 images |
+| `tools/esp32/`, `tools/esp32s3/` | Bootloader, partition table, ELF and MAP build artifacts per target |
+| `tools/flash_download_tool_3.9.5.zip` | Espressif Flash Download Tool |
+| `DroneRX.apk` (release asset) | DroneX phone app; the v1.9.6 source archive also bundles the same package as `tools/dronerxapp` |
 
 Flashing from **Arduino IDE** works as well: enable **Erase All Flash Before Sketch Upload** and select the 16 MB flash size with the two-OTA-slot partition scheme used by this release.
 
@@ -807,7 +886,7 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 
 ## Quick start
 
-1. Flash the complete image at `0x0` (recommended). Web OTA and SD Card Update can be used later, but only on a device that already has the two-slot partition table — see [Flashing](#flashing).
+1. Flash the complete image for your variant at `0x0` (recommended; use **compat** unless your board uses the alternative SD/IR pins). Web OTA and SD Card Update can be used later, but only on a device that already has the two-slot partition table — see [Flashing](#flashing).
 2. Power on and wait for the main menu. The status bar shows battery, charge state, Wi-Fi, and BLE indicators.
 3. Use the touchscreen or the five buttons: up/down to move, SELECT to confirm, LEFT to go back.
 4. For RID work, open **More > Drone > RID Scanner** for a quick scan, or select **DroneX** on the main menu for continuous monitoring. DroneX reboots into its own system; leave it with **Info > Exit DIV** or by holding **SELECT** for 1.5 seconds.
@@ -817,7 +896,7 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 
 ---
 
-## Recent fixes (v1.9.5)
+## Earlier changes (v1.9.5)
 
 - **RID Scanner gate:** the entry check now distinguishes “driver never initialized” from “driver initialized but stopped”. After RID Spoof, or another feature that turns Wi-Fi off, the scanner restarts the radio with a warm-start heap gate instead of falling back to BLE-only.
 - **RID dual-link merge:** Wi-Fi and BLE sightings with the same Remote ID serial number are merged into one target; the list shows both interfaces (for example `1+3`) and the detail page adds a `MAC2` line.
@@ -835,7 +914,7 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 
 ## Known limitations
 
-The full v1.9.5 backlog, including current assessment and next-version plans, is tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+The full v1.9.6 backlog, including current assessment and next-version plans, is tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 - **Single radio:** Wi-Fi and BLE features are mutually exclusive while active. A STA connection locks the radio to the router channel, so full-channel Wi-Fi RID scanning is unavailable in STA mode.
 - **STA and Wi-Fi RID:** while STA is connected, promiscuous sniffing stays enabled but the radio is locked to the router channel. Only Wi-Fi RID beacons on that channel are received; BLE RID detection continues normally. Use the DroneX hotspot (AP) for full-channel Wi-Fi RID detection.
@@ -846,6 +925,7 @@ The full v1.9.5 backlog, including current assessment and next-version plans, is
 - **RFID Classic:** UID-level emulation only; authenticated sectors are not answered, and the `0x8C` command path is not hardware-validated.
 - **RID Scanner after another Wi-Fi feature:** resolved in v1.9.5 for the common case where the driver is still initialized but stopped (after RID Spoof or Wardriver). A genuine driver-init failure still falls back to BLE-only. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 - **DroneX AP first connection:** a phone connecting to the DroneX hotspot for the first time may be dropped once and has to connect a second time. This happens at association/DHCP, not in the web server; see [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+- **DroneX STA history page:** in STA mode, the history page may occasionally appear blank when free heap is very low; refreshing or reopening the page restores the list. Tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 - **RID targets without a serial number:** they show a `MACxxxx` placeholder and cannot be merged across Wi-Fi and BLE, so `DRN` can briefly count two rows during the 30-second window.
 - **NAN receive path:** NAN frames are received and parsed into targets and counted into `DRN`. The on-screen `NAN` counter is lower than the theoretical total because Wi-Fi and BLE run in phases and the radio sleeps; a two-unit test measured about 81% of the theoretical count.
 - **DroneX simulated broadcast gap:** simulated targets have a gap of roughly 10 seconds per round.
@@ -867,7 +947,7 @@ The full v1.9.5 backlog, including current assessment and next-version plans, is
 Two causes. If you flashed a binary built from source, make sure the build used **PSRAM=disabled** — with `PSRAM=opi` the PSRAM claims GPIO35/36/37, which the display uses, so the panel stays white. Also use **DIO** flash mode, not QIO or QOUT. If the screen is fine but the USB console stays silent, rebuild with **CDCOn Boot=Enabled** (`CDCOnBoot=cdc`); otherwise `Serial` goes to UART0.
 
 **Web OTA reboots immediately after pressing Update, and the device comes back on the old firmware.**
-The device has a single-slot partition table, so the update has nowhere valid to write. Web OTA and SD Card Update cannot fix this themselves. Flash `ESP32-DIV-V2-v1.9.5-full-16MB.bin` at `0x0` once (or upload from Arduino IDE with **Erase All Flash Before Sketch Upload** enabled); afterwards in-device updates work normally. See [Flashing](#flashing).
+The device has a single-slot partition table, so the update has nowhere valid to write. Web OTA and SD Card Update cannot fix this themselves. Flash `ESP32-DIV-V2-v1.9.6-compat-full-16MB.bin` (or the `non_compat` image for the alternative wiring) at `0x0` once (or upload from Arduino IDE with **Erase All Flash Before Sketch Upload** enabled); afterwards in-device updates work normally. See [Flashing](#flashing).
 
 **HaleHound or DroneX shows a license page.**
 The device MAC is not in the HaleHound allowlist, or the DroneX license is missing. More > Drone no longer requires a license; HaleHound uses the MAC allowlist and DroneX uses a separate ECDSA license.

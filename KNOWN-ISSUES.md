@@ -1,145 +1,23 @@
-# ESP32-DIV v1.9.5 Known Issues and Next-Version Plan
+# ESP32-DIV v1.9.6 Known Issues and Next-Version Plan
 
-> Scope: `v1.9.5` (build 2026-12-04).
-> This file tracks known issues, next-version plans, and key status updates. Fixed items are listed in the release notes.
-> The corresponding GitHub issues are open in `silentfox2023/ESP32-DIV`; titles and numbers are given in each section.
-> Updated 2026-12-04: NAN reception was confirmed working through two-unit mutual testing, and the original issue #5 is closed. The DroneX web streaming loop-freeze has been fixed and flash-verified. All other remaining items are deferred to the next version.
+> Scope: `v1.9.6` (build 2026-12-06).
+> This file tracks only the limitations that remain and the next-version plan. Items fixed in 1.9.6 are listed in the [GitHub release notes](https://github.com/silentfox2023/ESP32-DIV/releases/tag/v1.9.6).
+> The corresponding GitHub issues remain open in `silentfox2023/ESP32-DIV`; titles and numbers are given in each section.
 
 ## 1. Priority overview
 
 | Status | Priority | Issue | GitHub issue | Next-version action |
 | --- | --- | --- | --- | --- |
-| Verified working | P0 (closed) | NAN reception | [#5](https://github.com/silentfox2023/ESP32-DIV/issues/5) (closed) | No action needed; two-unit mutual test passed |
-| Fixed / verified | P1 | DroneX web streaming chunking blocks the main loop (loop freeze) | Local record | Fixed this round and flash-verified; see Section 3 |
 | Next version | P1 | AP mode `/pc` heavy load drops free heap by about 31K in one step | [#11](https://github.com/silentfox2023/ESP32-DIV/issues/11) | Add a VERBOSE probe to locate the 31K owner, then choose capping / pagination / throttling |
 | Next version | P1 | Occasional first-connection failure in AP mode | [#6](https://github.com/silentfox2023/ESP32-DIV/issues/6) | Collect association / DHCP logs; run an AP-only / APSTA comparison |
 | Next version | P2 | Targets without a valid SN cannot be merged across links | [#7](https://github.com/silentfox2023/ESP32-DIV/issues/7) | Evaluate a conservative second criterion; do not merge by MAC |
 | Next version | P2 | RID Spoof exit does not call `esp_wifi_stop` / does not restore STA | [#8](https://github.com/silentfox2023/ESP32-DIV/issues/8) | Unify with the shared Wi-Fi session layer |
+| Next version | P2 | DroneX in STA mode occasionally shows a blank history page (free heap about 10-12K) | Local record | Probe the heap before and after the history request in STA mode; fix only without touching the verified heap paths |
 | Next version | P3 | 244 pre-existing warnings under strict compile mode | [#9](https://github.com/silentfox2023/ESP32-DIV/issues/9) | Handle as a separate cleanup batch, not mixed with feature changes |
+| Next version | P3 | Diagnostics have only the `VERBOSE` master switch, no LOG levels; a few error/degraded paths still print directly | Local record | Evaluate `LOG,0-3` levels and converge the remaining direct prints |
 | Not planned | Non-goal | BLE `0x0200` draft advertising | [#10](https://github.com/silentfox2023/ESP32-DIV/issues/10) | Explicitly not planned; keep the decision record |
 
-## 2. NAN reception verified working (formerly P0, #5 closed)
-
-**Measured (2026-12-04, two-unit mutual test)**
-
-- The transmitting unit ran RID Spoof in two-segment transmission with `nan_ok=1320` and `nan_fail=0`, that is, 10 frames per second, one per each of the 10 identities.
-- The receiving unit's RID Scanner displayed `NAN=552`; new targets appeared in the list and `DRN` grew with NAN, showing that the frames were received and successfully parsed into targets rather than only counted by the driver.
-- Conclusion: the NAN transmit and receive path works; the earlier conclusion that "the receiver receives no frames" is withdrawn. GitHub #5 was updated with the above measurements and closed.
-
-## 3. DroneX web streaming chunking blocks the main loop (fixed and flash-verified, P1)
-
-**Symptom**
-
-- When a browser or phone stops ACKing a large JSON response (zero window) or the link drops, `sendContent` retries inside `WiFiClient::write` for about 1 second x 10 attempts, blocking the main loop for up to about 10 seconds; buttons, screen refresh, and RID packet reception all stall during this time.
-
-**Current assessment**
-
-- The root cause is not checking the TCP send buffer before writing. lwIP 2.1.2 does not implement `FIONWRITE` / `SO_SNDBUF`, so the connection's `tcp_pcb` `tcp_sndbuf` must be read directly.
-
-**Status**
-
-- Fixed and flash-verified: the writable space is probed before writing, waiting at most 200 ms; if the data does not fit, the connection is closed directly instead of entering the core's long retry path. The code change was delivered in another session and has been flashed and verified; this round updates the documentation and issue.
-
-## 4. Occasional first-connection failure in AP mode (P1, next version)
-
-**Symptom**
-
-- When a phone connects to the DroneX / ESP32-DIV hotspot for the first time, it occasionally reports that no IP was obtained or refuses to join.
-- Reconnecting once usually succeeds.
-
-**Current assessment**
-
-- The failure happens at the association / DHCP stage, not at the web server stage.
-- There are zero HTTP requests during the failure and the heap is healthy, so it is unrelated to the web server or heap usage.
-- It is a Wi-Fi coexistence / AP association issue; not fixed in this version.
-
-**Status**
-
-- Deferred to the next version.
-
-**Next steps**
-
-Collect serial logs from the association and DHCP stages, run AP-only versus APSTA comparison experiments, and test a controlled reassociation strategy. Temporary workaround: reconnect once after the first failure, or reboot the device.
-
-## 5. Targets without a valid SN show `MACxxxx` (P2, next version)
-
-**Symptom**
-
-- When a target has no valid serial number, the list shows a `MACxxxx` placeholder.
-- The Wi-Fi and BLE observations of the same drone cannot be merged, so two rows appear in the list.
-- Within the 30-second window `DRN` briefly over-counts and falls back automatically after the timeout.
-
-**Current assessment**
-
-- By design, the SN is the target identity and the MAC is only a link identity; without an SN there is no safe merge key.
-- This is not data corruption but a temporary duplicate count.
-
-**Status**
-
-- Deferred to the next version.
-
-**Next steps**
-
-Evaluate a conservative second criterion (for example model + position / time window), or only flag "possibly duplicate" in the UI without automatic merging. Do not merge by MAC alone, otherwise different links or different targets would be wrongly merged into one row.
-
-## 6. Wi-Fi state not cleaned up when RID Spoof exits (P2, next version)
-
-**Symptom**
-
-- When exiting RID Spoof, the saved mode and AP channel are restored, but `esp_wifi_stop()` is not called consistently and the pre-entry STA state is not restored on all paths.
-
-**Current assessment**
-
-- Explicitly not done this round, to avoid changing the shared Wi-Fi session lifecycle in an RID-focused release.
-
-**Status**
-
-- Deferred to the next version.
-
-**Next steps**
-
-Integrate RID Spoof into the save / restore path of the shared Wi-Fi session, and regression-test both Spoof -> RID Scanner and Spoof -> other Wi-Fi tools.
-
-## 7. 244 pre-existing warnings under strict compile mode (P3, next version)
-
-**Symptom**
-
-- Strict compile mode reports 244 pre-existing warnings, mainly unused functions / variables, `%lu` type mismatches, and `memset` on non-trivial structures.
-
-**Current assessment**
-
-- No runtime impact observed.
-- Not cleaned up in this version, to keep the functional changes focused.
-
-**Status**
-
-- Deferred to the next version.
-
-**Next steps**
-
-Open a separate cleanup batch, enable `-Wall -Wextra`, fix by category, and do not mix it with behaviour changes in the same commit.
-
-## 8. BLE `0x0200` draft advertising (explicitly not planned)
-
-**Conclusion**
-
-- Support for the BLE vendor-specific `0x0200` draft advertising is **explicitly not planned** and is not on the next-version plan.
-
-**Reasons**
-
-- `0x0200` is vendor data at the draft stage, not a stable ASTM F3411 / GB 46750 broadcast.
-- Compared with the already supported Wi-Fi Beacon, NAN, and BLE ODID paths, its field value is low.
-- It adds maintenance cost and false-positive risk without a clear user benefit.
-
-**Status**
-
-- Not planned (keep the decision record).
-
-**Next steps**
-
-None. Keep the issue as a public decision record; the implemented RID paths remain Wi-Fi Beacon, NAN, and BLE ODID.
-
-## 9. AP mode `/pc` heavy load drops free heap by about 31K (P1, next version)
+## 2. AP mode `/pc` heavy load drops free heap by about 31K (P1, next version)
 
 **Symptom**
 
@@ -163,6 +41,172 @@ None. Keep the issue as a public decision record; the implemented RID paths rema
 Add a zero-risk VERBOSE probe first (print `free` and `blk` before and after `handleClient()`), reproduce `/api/history` once to identify the real owner of the ~31KB, then decide between capping/pagination and throttling. Do not change code before this analysis is complete.
 
 **Related issue:** [#11](https://github.com/silentfox2023/ESP32-DIV/issues/11)
+
+## 3. Occasional first-connection failure in AP mode (P1, next version)
+
+**Symptom**
+
+- When a phone connects to the DroneX / ESP32-DIV hotspot for the first time, it occasionally reports that no IP was obtained or refuses to join.
+- Reconnecting once usually succeeds.
+
+**Current assessment**
+
+- The failure happens at the association / DHCP stage, not at the web server stage.
+- There are zero HTTP requests during the failure and the heap is healthy, so it is unrelated to the web server or heap usage.
+- It is a Wi-Fi coexistence / AP association issue; not fixed in this version.
+
+**Status**
+
+- Deferred to the next version.
+
+**Next steps**
+
+Collect serial logs from the association and DHCP stages, run AP-only versus APSTA comparison experiments, and test a controlled reassociation strategy. Temporary workaround: reconnect once after the first failure, or reboot the device.
+
+## 4. Targets without a valid SN show `MACxxxx` (P2, next version)
+
+**Symptom**
+
+- When a target has no valid serial number, the list shows a `MACxxxx` placeholder.
+- The Wi-Fi and BLE observations of the same drone cannot be merged, so two rows appear in the list.
+- Within the 30-second window `DRN` briefly over-counts and falls back automatically after the timeout.
+
+**Current assessment**
+
+- By design, the SN is the target identity and the MAC is only a link identity; without an SN there is no safe merge key.
+- This is not data corruption but a temporary duplicate count.
+
+**Status**
+
+- Deferred to the next version.
+
+**Next steps**
+
+Evaluate a conservative second criterion (for example model + position / time window), or only flag "possibly duplicate" in the UI without automatic merging. Do not merge by MAC alone, otherwise different links or different targets would be wrongly merged into one row.
+
+## 5. Wi-Fi state not cleaned up when RID Spoof exits (P2, next version)
+
+**Symptom**
+
+- When exiting RID Spoof, the saved mode and AP channel are restored, but `esp_wifi_stop()` is not called consistently and the pre-entry STA state is not restored on all paths.
+
+**Current assessment**
+
+- Not done in this version, to avoid changing the shared Wi-Fi session lifecycle in a feature release.
+
+**Status**
+
+- Deferred to the next version.
+
+**Next steps**
+
+Integrate RID Spoof into the save / restore path of the shared Wi-Fi session, and regression-test both Spoof -> RID Scanner and Spoof -> other Wi-Fi tools.
+
+## 6. 244 pre-existing warnings under strict compile mode (P3, next version)
+
+**Symptom**
+
+- Strict compile mode reports 244 pre-existing warnings, mainly unused functions / variables, `%lu` type mismatches, and `memset` on non-trivial structures.
+
+**Current assessment**
+
+- No runtime impact observed.
+- Not cleaned up in this version, to keep the functional changes focused.
+
+**Status**
+
+- Deferred to the next version.
+
+**Next steps**
+
+Open a separate cleanup batch, enable `-Wall -Wextra`, fix by category, and do not mix it with behaviour changes in the same commit.
+
+## 7. BLE `0x0200` draft advertising (explicitly not planned)
+
+**Conclusion**
+
+- Support for the BLE vendor-specific `0x0200` draft advertising is **explicitly not planned** and is not on the next-version plan.
+
+**Reasons**
+
+- `0x0200` is vendor data at the draft stage, not a stable ASTM F3411 / GB 46750 broadcast.
+- Compared with the already supported Wi-Fi Beacon, NAN, and BLE ODID paths, its field value is low.
+- It adds maintenance cost and false-positive risk without a clear user benefit.
+
+**Status**
+
+- Not planned (keep the decision record).
+
+## 8. DroneX STA mode occasionally shows a blank history page at low free heap (P2, next version)
+
+**Symptom**
+
+- In STA mode, DroneX occasionally shows a blank history page when the page is opened, and free heap at that moment has dropped to about 10-12K.
+- Refreshing the page or reopening it restores the list.
+
+**Current assessment**
+
+- The blank page coincides with the low-heap trough; at that point the history response cannot be built and sent completely.
+- It is likely tied to the temporary TX / driver buffers used for the history response, in the same family as the `/pc` heap drop described in Section 2.
+- The failure is recoverable and does not affect the persisted history data.
+
+**Status**
+
+- Not fixed in this version. Fixing it would require changes to heap-related logic, which could regress the already-verified normal AP/STA connections.
+
+**Next steps**
+
+Probe free heap before and after the history request in STA mode (same zero-risk VERBOSE probe approach as Section 2), identify whether the trough comes from response buffering or the connection pool, and only then pick a low-risk fix such as capping or paginating the response. Temporary workaround: refresh the page or reopen it.
+
+## 9. Existing functional limitations (still present in 1.9.6)
+
+The items below are not regressions from this round. They are long-standing boundaries or hardware limits, and their behaviour is unchanged in this version.
+
+### 9.1 `ESP_ERR_NO_MEM` transmit failures in Beacon Spammer / Probe Flood
+
+- At very high frame rates the management-frame transmit queue can fill up, and `esp_wifi_80211_tx` returns `ESP_ERR_WIFI_NO_MEM` (257).
+- Some frames in that burst are skipped; the feature keeps running and usually recovers on the next transmit interval.
+- This is not a crash or a disconnect. When a complete frame sequence matters, lower the rate or use a dedicated test environment.
+
+### 9.2 Heap fragmentation after Packet Monitor
+
+- The capture pool is allocated once on entry and released on exit, but the largest free block can still be fragmented.
+- A later feature that needs a large contiguous allocation may degrade, refuse to start, or report low memory; rebooting restores it.
+- Capture itself is unaffected. Entering after another large-memory feature is not recommended.
+
+### 9.3 Packet Monitor SD write loss
+
+- About 29% of capture slots are dropped when writing PCAP to SD because the card cannot keep up; the waterfall is unaffected.
+- Captures are not guaranteed to be frame-complete. Use a fast card and keep individual sessions short when the capture matters.
+
+### 9.4 Replay Hunt protocols that are not decoded
+
+- Some rolling-code and vendor-proprietary remotes are still not decoded.
+- Such captures can now be saved as `RAW-` profiles (with the `RAW / undecoded signal` note), but protocol-level field display and protocol-aware replay are not available for them yet.
+
+### 9.5 NAN on-screen counter below the theoretical total
+
+- NAN frames are received, parsed into targets, and counted into `DRN`. The on-screen `NAN` counter is lower than the theoretical total because Wi-Fi and BLE run in phases and the radio sleeps.
+- A two-unit test measured about 81% of the theoretical count. This is a counting-basis difference and does not affect target discovery.
+
+### 9.6 Station Scanner count is low
+
+- The number of stations found is still noticeably lower than in v1.9.2. The station table (96 slots) and hop interval (350 ms) were adjusted, but the count itself is still under investigation.
+
+### 9.7 Deauther channel-change window
+
+- If the router changes channel between two 15-second re-checks, deauth frames keep going to the old channel for up to 15 seconds until the next check corrects it.
+
+### 9.8 HaleHound validation scope
+
+- HaleHound is mostly compile-validated; Station Scanner grading and the Deauther frame-form panel have not been tested on hardware.
+- The Airoha read-only session is untested because no suitable device was available; Beacon has not been soak-tested with multiple clients.
+- After leaving Guardian, part of the heap is not returned. The feature remains usable; this is planned for a later release.
+
+### 9.9 Diagnostic log granularity
+
+- `VERBOSE,0/1` is the unified master switch and is off by default in release builds; most scan, heap and module diagnostics now follow it.
+- A few error/degraded paths still print directly, and there are no `LOG,0-3` levels yet; when finer control is needed, the only option is the master switch.
 
 ## 10. Related documentation
 
