@@ -158,7 +158,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/feature-eapol-capture.jpg" alt="EAPOL Capture screen with AP SilentFOX, BSSID, TX paused state, EAPOL 118 and Full HS 2/2" width="420"/>
 
-*EAPOL Capture tracks WPA handshakes for the selected AP. The header shows AP, BSSID and channel; the body shows the EAPOL frame count, Full HS 2/2, and per-client message counters. RIGHT saves a PCAP, CENTER returns to the list, UP switches to burst.*
+*EAPOL Capture tracks WPA handshakes for the selected AP. The header shows AP, BSSID and channel (`CH 1`) plus the state (`TX paused`, `UP=Burst`); the body shows the EAPOL frame count, `Full HS 2/2`, and per-client message counters. `UP = Burst`, `RIGHT = Save PCAP` and `CENTER = Back to list`, mirrored by the Back / Burst / Save touch buttons.*
 
 ### Deauther & EAPOL
 
@@ -216,15 +216,15 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 ### Drone RID Scan
 
-<img src="docs/images/feature-rid-scan.jpg" alt="RID Scan Remote ID detection over Wi-Fi and BLE with channel selection and an identity list" width="420"/>
+<img src="docs/images/feature-rid-scan.jpg" alt="RID Scan dual-band page with WIFI, AUTO and CH 7 selectors, DRN 20 ON 20 counters and an identity list showing MAC, RSSI and channel" width="420"/>
 
-*RID Scan detects Remote ID broadcasts over Wi-Fi and BLE. Choose WIFI, AUTO or a fixed channel, lock onto a target, and page through the identity list showing MAC, RSSI and channel. Ch- / Lock / Exit / Page / Ch+ are on the touch bar.*
+*RID Scan detects Remote ID broadcasts over Wi-Fi and BLE. The header offers WIFI / AUTO / CH 7 selection and reports `DRN 20  ON 20` with the packet count; the identity list shows each target's MAC, RSSI and channel. Ch- / Lock / Exit / Page / Ch+ are on the touch bar.*
 
 ### Drone Deauth
 
 <img src="docs/images/feature-drone-deauth.jpg" alt="Drone Deauth page for selective deauthentication of Wi-Fi drone control links" width="420"/>
 
-*Drone Deauth performs selective deauthentication against Wi-Fi drone control links. It opens without a device license; use it only against links you are authorized to test.*
+*Drone Deauth listens for Wi-Fi drone control links and lists SSID or RID targets with RSSI and channel. The header reports the number of drones and links found (`LISTENING 11 drones  0 links`), the current channel and the TX rate. `SELECT/tap=arm` and `RIGHT=ATK` are shown above the Back / Next / Pin / Prev / ATK tabs. It opens without a device license; use it only against links you are authorized to test.*
 
 ### Drone Jelly
 
@@ -244,23 +244,47 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 *2.4 GHz Scanner. The RF Status panel shows the peak frequency, the matching Wi-Fi channel, signal strength, the number of active channels, the configured range (2.4-2.483 GHz, 128 channels), and the monitoring state; the spectrum chart spans 2.400-2.500 GHz. Cal / Scan / Exit are on the touch bar.*
 
+### Proto Kill parameter page
+
+<img src="docs/images/feature-proto-kill-set.jpg" alt="Proto Kill SET page with POWER, MOD, DATA RATE, DWELL, GFSK LEN and RESET DEF rows plus the key hints U/D move, L/R adjust and SEL confirm/save/exit" width="420"/>
+
+*Proto Kill / SET configuration page. POWER is shown in dBm, followed by MOD (CW), DATA RATE (1M), DWELL (MAX), GFSK LEN (24 B) and RESET DEF (OK). The footer documents the v1.9.6 key map: `U/D move` and `L/R adjust` change the selected row, while `SEL confirm/save/exit` stores the settings.*
+
 ### Replay Hunt (Sub-GHz)
 
-<img src="docs/images/feature-replay-hunt.jpg" alt="Replay Hunt screen with 1/15 counter and named 433 MHz captures such as Rolling Code, RF500-FM, Gate-Garage433 and Car-Alarm433" width="420"/>
+<img src="docs/images/feature-replay-hunt.jpg" alt="Replay Hunt screen with a 1/15 counter and named Sub-GHz captures such as Rolling Code, RF600-FM, Gate-Garage433 and Car-Alarm433" width="420"/>
 
-*Replay Hunt lists saved captures with a preset name, frequency and tag (for example Rolling Code 433.98, Gate-Garage433, Car-Alarm433 and Car-frequency 433.42). UP/DN move, RIGHT selects, LEFT goes back.*
+*Replay Hunt lists saved Sub-GHz captures with a preset name, frequency and tag. The `1/15` header counts the stored entries; the first row is Rolling Code 433.98 tagged `OOK grab <NR replay>`, followed by RF600-FM, Gate-Garage433, Car-Alarm433 and further 433 MHz and 868 MHz captures. `UP/DN move`, `RIGHT=Sel`, `LEFT=Back`.*
 
 ### BLE Rubber Ducky
 
 <img src="docs/images/feature-ble-rubber-ducky.jpg" alt="BLE Rubber Ducky Bluetooth keyboard emulation with Ducky Script payloads loaded from SD" width="420"/>
 
-*BLE Rubber Ducky emulates a Bluetooth keyboard and runs Ducky Script payloads loaded from the SD card. The list shows the available scripts; double-tap to execute one, and use Exit / Next / Open / Prev / Reload to browse, open or reload them.*
+*BLE Rubber Ducky emulates a Bluetooth keyboard and runs Ducky Script payloads loaded from the SD card. The header reports the BLE link (`Not connected`) and SD state (`OK`) plus the current position (`6/8`); the list shows scripts such as Chrome open url, Chrome search, Dialer digits and Type only url. Double-tap executes a script, and Exit / Next / Open / Prev / Reload browse, open or reload the list.*
 
 ### DroneX on-device RID detector
 
 <img src="docs/images/feature-rid-detector.jpg" alt="DroneX RID Detector screen listing detected DJI Mavic targets with distance and signal strength" width="420"/>
 
 *DroneX RID Detector showing multiple DJI targets, distance, and RSSI. Scan, Setup, Info, Sim, and Atk tabs are available at the bottom.*
+
+### DroneX Attack tab
+
+<img src="docs/images/feature-dronex-attack.jpg" alt="DroneX Attack tab in Idle state with Scan ON, listing AP and client targets with channel and RSSI and the hint Tap=Select Double-tap=Attack/Stop" width="420"/>
+
+*The DroneX Attack tab lists nearby access points and clients with type, SSID or MAC, channel and RSSI while `Scan ON` and the `Idle` state are shown in the header. A row is highlighted for selection; `Tap=Select` and `Double-tap=Attack/Stop` drive the list, and Prev / Next page through the results (`1/2`).*
+
+### DroneX Info page
+
+<img src="docs/images/feature-dronex-info.jpg" alt="DroneX Info page with uptime, free memory, client count, RX statistics, version v2.2.0, RID priority all-ch and AP address 192.168.4.1" width="420"/>
+
+*The DroneX Info page reports uptime, free memory and client count, then RX statistics for BLE advertisements, RID messages, Wi-Fi RID and live targets. The footer shows the firmware version and device ID (`v2.2.0 DroneX-47E4`), `RID priority: all-ch`, the hotspot address (`AP 192.168.4.1`) and the home state. Scan / Setup / Info / Sim / Atk are at the bottom, and Exit DIV returns to ESP32-DIV.*
+
+### DroneX target actions
+
+<img src="docs/images/feature-dronex-target-actions.jpg" alt="DroneX target actions page for SSID SilentFOX with MAC, channel and RSSI, plus Deauth, Clone SSID (open AP) and Details actions" width="420"/>
+
+*Selecting a DroneX target opens its actions page with the SSID, MAC address, channel and RSSI, followed by Deauth, Clone SSID (open AP) and Details buttons. `Tap action / RIGHT = OK` confirms the highlighted action.*
 
 ### DroneX Web UI
 
