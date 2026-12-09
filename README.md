@@ -128,7 +128,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/menu-tools.jpg" alt="Tools menu showing Serial Monitor, Update Firmware, Touch Calibrate and SD File Manager" width="420"/>
 
-*Tools menu: serial monitor, firmware update, touch calibration, and the SD card file manager. In v1.9.1 the two RID tools are no longer here; they moved to More > Drone.*
+*Tools menu: serial monitor, firmware update, touch calibration, Device Info, and the SD card file manager.*
 
 ### Settings
 
@@ -196,48 +196,6 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 *Stations lists associated clients with their MAC, RSSI, and parent access point. The header shows the total client count and the active channel mode, a pinned row is marked `[>]`, and the footer reports the current scan channel and total stations. Back / Next / Info / Prev / Stop are on the touch bar.*
 
-### HaleHound Stations detail
-
-<img src="docs/images/feature-halehound-station-detail.jpg" alt="Stations detail page with STATION INFO GOOD, MAC, AP vendor, RSSI, channel, frames, AP BSSID, TX counters and CLOSE/STOP/PIN/AP FLT buttons" width="420"/>
-
-*Opening a Stations row shows STATION INFO: MAC, AP/vendor, RSSI, channel, frame count, seen time, parent AP BSSID, association reason, and TX ok/fail counters. CLOSE, STOP, PIN and AP FLT are available in the panel; the footer reports the ATK channel and TX count.*
-
-### Auth Flood
-
-<img src="docs/images/feature-auth-flood.jpg" alt="Auth Flood screen showing target AP, BSSID, virtual station count and transmit statistics" width="420"/>
-
-*Auth Flood target selection. All offensive modules are restricted to authorized testing.*
-
-### More > Drone submenu
-
-<img src="docs/images/menu-drone.jpg" alt="More > Drone submenu with RID Scanner, RID Spoof, Drone Deauth and Drone Jelly" width="420"/>
-
-*More > Drone submenu: RID Scanner, RID Spoof, Drone Deauth and Drone Jelly. All four open directly on every device; this layer no longer requires a device license.*
-
-### Drone RID Scan
-
-<img src="docs/images/feature-rid-scan.jpg" alt="RID Scan dual-band page with WIFI, AUTO and CH 7 selectors, DRN 20 ON 20 counters and an identity list showing MAC, RSSI and channel" width="420"/>
-
-*RID Scan detects Remote ID broadcasts over Wi-Fi and BLE. The header offers WIFI / AUTO / CH 7 selection and reports `DRN 20  ON 20` with the packet count; the identity list shows each target's MAC, RSSI and channel. Ch- / Lock / Exit / Page / Ch+ are on the touch bar.*
-
-### Drone Deauth
-
-<img src="docs/images/feature-drone-deauth.jpg" alt="Drone Deauth page for selective deauthentication of Wi-Fi drone control links" width="420"/>
-
-*Drone Deauth listens for Wi-Fi drone control links and lists SSID or RID targets with RSSI and channel. The header reports the number of drones and links found (`LISTENING 11 drones  0 links`), the current channel and the TX rate. `SELECT/tap=arm` and `RIGHT=ATK` are shown above the Back / Next / Pin / Prev / ATK tabs. It opens without a device license; use it only against links you are authorized to test.*
-
-### Drone Jelly
-
-<img src="docs/images/feature-Drone-Jelly.jpg" alt="Three NRF24 modules transmit continuous carriers on 2.4 GHz while hopping channels rapidly" width="420"/>
-
-*built for testing drone links under heavy interference.*
-
-### Drone on-device RID Spoof
-
-<img src="docs/images/feature-RID-SPOOF.jpg" alt="Turns the device into a virtual drone signal source: by default it simulates 10 distinct drone identities at once, up to 12, broadcasting standard Remote ID data over Wi-Fi beacons and BLE advertisements." width="420"/>
-
-*A single unit is enough to test, validate and demo any RID detection system — no real drone required.*
-
 ### 2.4 GHz Scanner
 
 <img src="docs/images/feature-24ghz-scanner.jpg" alt="2.4 GHz Scanner RF status panel with peak frequency, mapped Wi-Fi channel, activity and a 2.400-2.500 GHz spectrum chart" width="420"/>
@@ -260,7 +218,49 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/feature-ble-rubber-ducky.jpg" alt="BLE Rubber Ducky Bluetooth keyboard emulation with Ducky Script payloads loaded from SD" width="420"/>
 
-*BLE Rubber Ducky emulates a Bluetooth keyboard and runs Ducky Script payloads loaded from the SD card. The header reports the BLE link (`Not connected`) and SD state (`OK`) plus the current position (`6/8`); the list shows scripts such as Chrome open url, Chrome search, Dialer digits and Type only url. Double-tap executes a script, and Exit / Next / Open / Prev / Reload browse, open or reload the list.*
+*BLE Rubber Ducky emulates a Bluetooth keyboard and runs Ducky Script payloads loaded from the SD card. The list shows scripts such as Chrome open url, Chrome search, Dialer digits and Type only url. Double-tap executes a script, and Exit / Next / Open / Prev / Reload browse, open or reload the list.*
+
+### HaleHound Stations detail
+
+<img src="docs/images/feature-halehound-station-detail.jpg" alt="Stations detail page with STATION INFO GOOD, MAC, AP vendor, RSSI, channel, frames, AP BSSID, TX counters and CLOSE/STOP/PIN/AP FLT buttons" width="420"/>
+
+*Opening a Stations row shows STATION INFO: MAC, AP/vendor, RSSI, channel, frame count, seen time, parent AP BSSID, association reason, and TX ok/fail counters. CLOSE, STOP, PIN and AP FLT are available in the panel; the footer reports the ATK channel and TX count.*
+
+### Auth Flood
+
+<img src="docs/images/feature-auth-flood.jpg" alt="Auth Flood screen showing target AP, BSSID, virtual station count and transmit statistics" width="420"/>
+
+*Auth Flood target selection. All offensive modules are restricted to authorized testing.*
+
+### More > Drone submenu
+
+<img src="docs/images/menu-drone.jpg" alt="More > Drone submenu with RID Scanner, RID Spoof, Drone Deauth and Drone Jelly" width="420"/>
+
+*More > Drone submenu: RID Scanner, RID Spoof, Drone Deauth and Drone Jelly. All four open directly on every device; this layer no longer requires a device license.*
+
+### Drone RID Scan
+
+<img src="docs/images/feature-rid-scan.jpg" alt="RID Scan dual-band page with WIFI, AUTO and Channle selectors, counters and an identity list showing MAC, RSSI and channel" width="420"/>
+
+*RID Scan detects Remote ID broadcasts over Wi-Fi and BLE. The header offers WIFI / AUTO / Channle selection and reports the packet count; the identity list shows each target's MAC, RSSI and channel. Ch- / Lock / Exit / Page / Ch+ are on the touch bar.*
+
+### Drone Deauth
+
+<img src="docs/images/feature-drone-deauth.jpg" alt="Drone Deauth page for selective deauthentication of Wi-Fi drone control links" width="420"/>
+
+*Drone Deauth listens for Wi-Fi drone control links and lists SSID or RID targets with RSSI and channel. The header reports the number of drones and links found, the current channel and the TX rate. `SELECT/tap=arm` and `RIGHT=ATK` are shown above the Back / Next / Pin / Prev / ATK tabs. It opens without a device license; use it only against links you are authorized to test.*
+
+### Drone Jelly
+
+<img src="docs/images/feature-Drone-Jelly.jpg" alt="Three NRF24 modules transmit continuous carriers on 2.4 GHz while hopping channels rapidly" width="420"/>
+
+*built for testing drone links under heavy interference.*
+
+### Drone on-device RID Spoof
+
+<img src="docs/images/feature-RID-SPOOF.jpg" alt="Turns the device into a virtual drone signal source: by default it simulates 10 distinct drone identities at once, up to 12, broadcasting standard Remote ID data over Wi-Fi beacons and BLE advertisements." width="420"/>
+
+*A single unit is enough to test, validate and demo any RID detection system — no real drone required.*
 
 ### DroneX on-device RID detector
 
@@ -272,19 +272,13 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/feature-dronex-attack.jpg" alt="DroneX Attack tab in Idle state with Scan ON, listing AP and client targets with channel and RSSI and the hint Tap=Select Double-tap=Attack/Stop" width="420"/>
 
-*The DroneX Attack tab lists nearby access points and clients with type, SSID or MAC, channel and RSSI while `Scan ON` and the `Idle` state are shown in the header. A row is highlighted for selection; `Tap=Select` and `Double-tap=Attack/Stop` drive the list, and Prev / Next page through the results (`1/2`).*
+*The DroneX Attack tab lists nearby access points and clients with type, SSID or MAC, channel and RSSI while `Scan ON` and the `Idle` state are shown in the header. A row is highlighted for selection; `Tap=Select` and `Double-tap=Attack/Stop` drive the list, and Prev / Next page through the results.*
 
 ### DroneX Info page
 
 <img src="docs/images/feature-dronex-info.jpg" alt="DroneX Info page with uptime, free memory, client count, RX statistics, version v2.2.0, RID priority all-ch and AP address 192.168.4.1" width="420"/>
 
-*The DroneX Info page reports uptime, free memory and client count, then RX statistics for BLE advertisements, RID messages, Wi-Fi RID and live targets. The footer shows the firmware version and device ID (`v2.2.0 DroneX-47E4`), `RID priority: all-ch`, the hotspot address (`AP 192.168.4.1`) and the home state. Scan / Setup / Info / Sim / Atk are at the bottom, and Exit DIV returns to ESP32-DIV.*
-
-### DroneX target actions
-
-<img src="docs/images/feature-dronex-target-actions.jpg" alt="DroneX target actions page for SSID SilentFOX with MAC, channel and RSSI, plus Deauth, Clone SSID (open AP) and Details actions" width="420"/>
-
-*Selecting a DroneX target opens its actions page with the SSID, MAC address, channel and RSSI, followed by Deauth, Clone SSID (open AP) and Details buttons. `Tap action / RIGHT = OK` confirms the highlighted action.*
+*The DroneX Info page reports uptime, free memory and client count, then RX statistics for BLE advertisements, RID messages, Wi-Fi RID and live targets. The footer shows the firmware version and device ID, the hotspot address and the home state. Scan / Setup / Info / Sim / Atk are at the bottom, and Exit DIV returns to ESP32-DIV.*
 
 ### DroneX Web UI
 
