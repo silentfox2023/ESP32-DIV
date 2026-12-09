@@ -196,12 +196,6 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 *Stations lists associated clients with their MAC, RSSI, and parent access point. The header shows the total client count and the active channel mode, a pinned row is marked `[>]`, and the footer reports the current scan channel and total stations. Back / Next / Info / Prev / Stop are on the touch bar.*
 
-### 2.4 GHz Scanner
-
-<img src="docs/images/feature-24ghz-scanner.jpg" alt="2.4 GHz Scanner RF status panel with peak frequency, mapped Wi-Fi channel, activity and a 2.400-2.500 GHz spectrum chart" width="420"/>
-
-*2.4 GHz Scanner. The RF Status panel shows the peak frequency, the matching Wi-Fi channel, signal strength, the number of active channels, the configured range (2.4-2.483 GHz, 128 channels), and the monitoring state; the spectrum chart spans 2.400-2.500 GHz. Cal / Scan / Exit are on the touch bar.*
-
 ### Proto Kill parameter page
 
 <img src="docs/images/feature-proto-kill-set.jpg" alt="Proto Kill SET page with POWER, MOD, DATA RATE, DWELL, GFSK LEN and RESET DEF rows plus the key hints U/D move, L/R adjust and SEL confirm/save/exit" width="420"/>
@@ -231,6 +225,12 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 <img src="docs/images/feature-auth-flood.jpg" alt="Auth Flood screen showing target AP, BSSID, virtual station count and transmit statistics" width="420"/>
 
 *Auth Flood target selection. All offensive modules are restricted to authorized testing.*
+
+### 2.4 GHz Scanner
+
+<img src="docs/images/feature-24ghz-scanner.jpg" alt="2.4 GHz Scanner RF status panel with peak frequency, mapped Wi-Fi channel, activity and a 2.400-2.500 GHz spectrum chart" width="420"/>
+
+*2.4 GHz Scanner. The RF Status panel shows the peak frequency, the matching Wi-Fi channel, signal strength, the number of active channels, the configured range (2.4-2.483 GHz, 128 channels), and the monitoring state; the spectrum chart spans 2.400-2.500 GHz. Cal / Scan / Exit are on the touch bar.*
 
 ### More > Drone submenu
 
