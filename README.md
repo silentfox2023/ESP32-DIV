@@ -6,7 +6,7 @@
 
   <h3>Multi-band wireless research platform &mdash; SilentFOX Edition</h3>
 
-  <p><strong>Firmware v1.9.6 &middot; DroneX 2.2.0 &middot; ESP32-S3</strong></p>
+  <p><strong>Firmware v1.9.7 &middot; DroneX 2.2.0 &middot; ESP32-S3</strong></p>
 
   <p>
     <a href="https://github.com/silentfox2023/ESP32-DIV/releases/latest"><img src="https://img.shields.io/github/v/release/silentfox2023/ESP32-DIV?color=orange&label=firmware" alt="Latest firmware release"/></a>
@@ -54,7 +54,28 @@ This SilentFOX edition adds a dedicated **drone Remote ID (RID)** toolchain, inc
 
 ---
 
-## What's new in v1.9.6
+## What's new in v1.9.7
+
+**Added**
+
+- **HaleHound Flock You:** passive identification of Flock Safety cameras, Raven acoustic sensors and related hardware from their Bluetooth advertisements. Device name, vendor registration number, vendor identification and service identifiers are scored as separate evidence, and the list shows which one matched. The module never connects to or writes to a target, and refuses to start when free memory is too low.
+- **HaleHound BLE Beacon:** iBeacon, Eddystone-UID and Eddystone-URL presets with fixed parameters and a fixed advertising interval; the page shows live state, elapsed time and an estimate of broadcasts sent, advertising stops on exit, and the module refuses to start when free memory is too low.
+- **HaleHound SubGHz Read:** plays Flipper-format Sub-GHz files from the SD card, including raw pulse sequences and Princeton / CAME / Nice FLO fixed codes; unsupported file types, frequencies and modulations are stated on screen instead of failing silently.
+- **Airoha Race link key and flash paging:** the read-only session now also reads the link key and browses flash one page at a time with up/down paging; all-zero and all-FF keys are rejected instead of being shown as valid.
+
+**Fixed**
+
+- **EAPOL PMKID and hash export:** the PMKID field length is parsed correctly, all-zero and all-FF placeholder PMKIDs are dropped instead of being written as valid hashes, the list marks a session whose PMKID is invalid, and a handshake hash is skipped when its random value or integrity check value is all zero.
+- **SubGHz Read list and key bar:** the repeat-count label is no longer truncated after returning from another screen, duplicate entries and false truncation notices are gone, and the folder scan can no longer stall on an odd card or directory.
+
+**Improved**
+
+- **Wi-Fi driver memory returned on exit:** leaving HaleHound reclaims Wi-Fi driver memory only when the driver was started by this visit, no STA connection is active and no hotspot is running, and the result is confirmed by a memory delta. AP and Captive Portal scenarios are unaffected.
+- **Packet Monitor degradation notice:** when the capture pool falls back from ten to six slots, entering the feature now reports the slot count and the reason (low free-memory headroom or failed allocation), and capture continues after confirmation.
+- **SubGHz Read file origin:** files are merged from three folders without duplicates and tagged with their origin in the list, the detail page and the transmit page.
+- **Flock You diagnostics:** per-device diagnostics follow the shared `VERBOSE` switch and are off by default in release builds.
+
+## Earlier changes (v1.9.7)
 
 **Fixed**
 
@@ -85,7 +106,7 @@ This SilentFOX edition adds a dedicated **drone Remote ID (RID)** toolchain, inc
 | **2.4GHz** | 2.4 GHz Scanner (three radios in parallel, WIDE/ZOOM spectrum views), 2.4 GHz Watchdog, Proto Kill (with persisted parameter page), ESB Sniffer, ESB Replay, MouseJack Scan, MouseJack Inject |
 | **Bluetooth** | BLE Scanner, BLE Sniffer, BLE Spoofer (single identity / CHAOS rotation), Sour Apple, BLE Jammer, BLE Rubber Ducky, AirTag Spoofer, AirTag Sniffer, Skimmer Detect |
 | **SubGHz** | Replay Attack (REPLAY HUNT presets), Sub-GHz Jammer, Saved Profiles, De Bruijn / Brute Force, Jamming Detector (Sentinel patrol + alerts) |
-| **More** | IR remote tools, RFID/NFC (8 tools), GPS tools, **Drone** submenu (4 tools), HaleHound (17 modules) |
+| **More** | IR remote tools, RFID/NFC (8 tools), GPS tools, **Drone** submenu (4 tools), HaleHound (20 modules) |
 | **DroneX** | Continuous BLE + Wi-Fi Remote ID detection, target tracking, alerts, black/white lists, SD track logs, browser dashboard (mobile `/m` and PC `/pc` layouts), and the DroneRX phone app |
 | **Tools** | Serial Monitor, Update Firmware (Web OTA / SD), Touch Calibrate, SD File Manager, DEV Info |
 | **Settings / About** | Theme, brightness, five NeoPixel effects with three brightness levels, Idle AutoScan, persistent settings, version and credits |
@@ -104,7 +125,7 @@ All RID tools decode **ASTM F3411**, **GB 46750-2025**, and **DJI proprietary Dr
 
 ### HaleHound
 
-HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Test, IOT Recon, Deauther & EAPOL, Auth Flood, WiFi Stations, WiFi Beacon, KARR, Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, Spectrum, Probe Sniffer, Full Spectrum, and RFID Classic.
+HaleHound bundles 20 wireless experiment modules behind a single menu: Radio Test, IOT Recon, Deauther & EAPOL, Auth Flood, WiFi Stations, WiFi Beacon, KARR, Flock You, Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Guardian, Spectrum, Probe Sniffer, Full Spectrum, BLE Beacon, SubGHz Read, and RFID Classic.
 
 > **HaleHound is restricted to devices manufactured by Cirket.** The entry is gated by the device MAC whitelist in `rid_feature_lock.h`; on any other unit the menu only shows a licence notice and no module is loaded.
 
@@ -138,9 +159,9 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 ### HaleHound module list
 
-<img src="docs/images/feature-halehound.jpg" alt="HaleHound menu bundling 17 wireless experiment modules" width="420"/>
+<img src="docs/images/feature-halehound.jpg" alt="HaleHound menu bundling 20 wireless experiment modules" width="420"/>
 
-*HaleHound bundles 17 wireless experiment modules behind a single menu: hardware and environment checks (Radio Test, IOT Recon), BLE discovery and analysis (Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream), passive monitoring (Guardian, 2.4GHz Spectrum, Spectrum, Full Spectrum, Probe Sniffer), Wi-Fi attack and capture (Deauther & EAPOL, Auth Flood, WiFi Stations, WiFi Beacon, KARR), and RFID (RFID Classic). Next / Prev / Page move between the three pages; Open launches the selected module.*
+*HaleHound bundles 20 wireless experiment modules behind a single menu: hardware and environment checks (Radio Test, IOT Recon), BLE discovery and analysis (Predator, WhisperPair, Airoha Race, SkeletonKey, AirTag Scream, Flock You, BLE Beacon), passive monitoring (Guardian, 2.4GHz Spectrum, Spectrum, Full Spectrum, Probe Sniffer), Wi-Fi attack and capture (Deauther & EAPOL, Auth Flood, WiFi Stations, WiFi Beacon, KARR), Sub-GHz playback (SubGHz Read), and RFID (RFID Classic). Next / Prev / Page move between the pages; Open launches the selected module.*
 
 ### Predator
 
@@ -200,7 +221,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 <img src="docs/images/feature-proto-kill-set.jpg" alt="Proto Kill SET page with POWER, MOD, DATA RATE, DWELL, GFSK LEN and RESET DEF rows plus the key hints U/D move, L/R adjust and SEL confirm/save/exit" width="420"/>
 
-*Proto Kill / SET configuration page. POWER is shown in dBm, followed by MOD (CW), DATA RATE (1M), DWELL (MAX), GFSK LEN (24 B) and RESET DEF (OK). The footer documents the v1.9.6 key map: `U/D move` and `L/R adjust` change the selected row, while `SEL confirm/save/exit` stores the settings.*
+*Proto Kill / SET configuration page. POWER is shown in dBm, followed by MOD (CW), DATA RATE (1M), DWELL (MAX), GFSK LEN (24 B) and RESET DEF (OK). The footer documents the v1.9.7 key map: `U/D move` and `L/R adjust` change the selected row, while `SEL confirm/save/exit` stores the settings.*
 
 ### Replay Hunt (Sub-GHz)
 
@@ -395,7 +416,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 | Tool | Description |
 | --- | --- |
-| Packet Monitor | Real-time channel waterfall across all 14 channels, optional PCAP logging to SD; the capture pool is allocated on demand in two tiers (10 slots, or 6 when post-allocation heap headroom is insufficient) |
+| Packet Monitor | Real-time channel waterfall across all 14 channels, optional PCAP logging to SD; the capture pool is allocated on demand in two tiers (10 slots, or 6 when post-allocation heap headroom is insufficient), and a degraded pool is announced on entry |
 | Wi-Fi Scanner | Lists nearby access points with SSID, channel, RSSI, and security details |
 | Beacon Spammer | Broadcasts forged SSIDs, either custom or randomized |
 | WiFi Deauther | Sends deauthentication and disassociation frames to selected, authorized targets; a target action panel adds Deauth / Clone SSID (open AP) / Details; idle channel re-checks use a single-channel fast probe before falling back to a full scan |
@@ -414,7 +435,7 @@ HaleHound bundles 17 wireless experiment modules behind a single menu: Radio Tes
 
 **WiFi Deauther notes:** while idle, the target AP channel is re-checked every 15 seconds. The check first probes only the recorded channel (blocking, 60-120 ms residency, about 0.4 s per check) and falls back to a full scan only on a miss; a confirmed channel is written back to the AP record. This removes the periodic 8-10 s main-loop freeze. If the router changes channel between two checks, deauth keeps going to the old channel for up to 15 seconds until the next check corrects it.
 
-**Packet Monitor notes:** the PCAP pool is allocated on entry. The 10-slot tier (23,620 B) is used only when free heap and the largest free block both stay at or above 24 KB after allocation; otherwise it degrades to 6 slots (14,172 B) with an 8 KB floor. If neither tier fits, a popup reports the minimum requirement and Packet Monitor exits instead of starting a half-initialised capture. About 29% of capture slots are dropped on SD writes because the card cannot keep up; the waterfall is unaffected.
+**Packet Monitor notes:** the PCAP pool is allocated on entry. The 10-slot tier (23,620 B) is used only when free heap and the largest free block both stay at or above 24 KB after allocation; otherwise it degrades to 6 slots (14,172 B) with an 8 KB floor, and a one-time popup on entry states the degraded slot count and whether the cause was low headroom or a failed allocation — capture continues after confirmation. If neither tier fits, a popup reports the minimum requirement and Packet Monitor exits instead of starting a half-initialised capture. About 29% of capture slots are dropped on SD writes because the card cannot keep up; the waterfall is unaffected.
 
 ### Bluetooth
 
@@ -632,7 +653,7 @@ Serial commands while RID Spoof is running:
 
 ## HaleHound
 
-HaleHound is a self-contained suite of 17 wireless experiment modules, implemented in its own namespace with a shared UI, button handling, and SPI arbitration. Open it from **More > HaleHound**. HaleHound is licensed exclusively for devices manufactured by Cirket; other units only see a licence notice.
+HaleHound is a self-contained suite of 20 wireless experiment modules, implemented in its own namespace with a shared UI, button handling, and SPI arbitration. Open it from **More > HaleHound**. HaleHound is licensed exclusively for devices manufactured by Cirket; other units only see a licence notice. Leaving HaleHound returns Wi-Fi driver memory when the driver was started by the visit, no STA connection is active and no hotspot is running.
 
 | Module | Purpose |
 | --- | --- |
@@ -645,14 +666,17 @@ HaleHound is a self-contained suite of 17 wireless experiment modules, implement
 | KARR | Read-only BLE detection by device name; never connects and never transmits |
 | Predator | BLE device profiling: self-contained scan and classification (name / 16-bit UUID / vendor ID / OUI / 128-bit RACE), Top20 list, detail page, P2 RECON GATT enumeration and P3 Honeypot |
 | WhisperPair | Fast Pair probing per CVE-2025-36911: 25-model public key table, four verdicts, error codes, 2 × 3 s interruptible connection |
-| Airoha Race | Detects BLE devices advertising the Airoha RACE service; pairing-free RACE access to version, BD_ADDR and bounded reads |
+| Airoha Race | Detects BLE devices advertising the Airoha RACE service; a pairing-free read-only session returns the build version, the BD_ADDR, one flash page at a time (up/down paging) and the link key, with all-zero / all-FF keys rejected |
 | SkeletonKey | Real connection with full GATT enumeration: three-level tree (24 services / 96 characteristics / 192 descriptors), five screens, read, write and notify |
 | AirTag Scream | Rotates BLE advertisement payloads and names (8 names, 40 ms cycle; no AirTag audio trigger) |
 | Guardian | Passive per-channel baseline learning for deauth / disassoc / beacon traffic, with rate bars, RSSI, and an event log |
 | Spectrum | Channel activity bar chart (802.11 frame counts) plus BLE advertiser count |
 | Probe Sniffer | Probe-request collector bridged from the Wi-Fi module; source-MAC table, Dev / SSID / P counters, and Evil Twin cloning |
 | Full Spectrum | Combined activity meter: Wi-Fi 13 channels, 128 nRF channels, and Sub-GHz 433.92 / 868.35 MHz samples in one view |
-| EAPOL Capture | Passive WPA/WPA2 four-way handshake capture, exportable as PCAP |
+| EAPOL Capture | Passive WPA/WPA2 four-way handshake capture, exportable as PCAP and as PMKID / handshake hashes; all-zero and all-FF placeholder PMKIDs are filtered out |
+| Flock You | Passive BLE fingerprinting for Flock Safety cameras, Raven acoustic sensors and related hardware; name, vendor registration, vendor ID and service evidence are scored separately and the matched evidence is shown per row |
+| BLE Beacon | iBeacon, Eddystone-UID and Eddystone-URL broadcast presets with live state, elapsed time and a broadcast estimate |
+| SubGHz Read | Plays Flipper-format Sub-GHz files from the SD card: raw pulse sequences plus Princeton / CAME / Nice FLO fixed codes, with origin and repeat count on screen |
 | RFID Classic | PN532 target-mode MIFARE Classic 1K UID emulation |
 
 **Notes:**
@@ -665,13 +689,16 @@ HaleHound is a self-contained suite of 17 wireless experiment modules, implement
 - KARR scans BLE advertisements for a device name containing `karr`, in six one-second non-blocking slices. It never connects and never transmits.
 - The Deauther frame-form panel defines MIXED, BCAST and UNICAST; SLOT4-6 are placeholders shown as N/A and cannot be pinned. Default MIXED + PIN keeps the previous behaviour. The panel has not yet been validated on hardware.
 - Guardian is receive-only and learns a per-channel baseline on entry (11 channels, about 22 seconds); channels with too few samples fall back to the global mean. A channel is flagged when its rate exceeds `baseline × 2 + floor` (deauth / disassoc 5, beacon 15), and a threat clears only after 2 seconds below the threshold.
-- EAPOL Capture only records handshakes from clients that reconnect naturally; it does not disconnect clients or crack keys. Save raw frames to a `.pcap` file for Wireshark.
+- EAPOL Capture only records handshakes from clients that reconnect naturally; it does not disconnect clients or crack keys. Save raw frames to a `.pcap` file for Wireshark. PMKID extraction reads only the fixed-length PMKID field, and a PMKID that is entirely `00` or entirely `FF` is treated as an invalid placeholder: it is not written to the hash file, the session row is marked invalid, and the skip reason is printed only with `VERBOSE` enabled. A handshake hash is skipped when its random value or integrity check value is all zero.
 - Spectrum displays frame counts, not calibrated RF energy. The SoftAP follows the scanned channel and connected clients may briefly drop.
 - RFID Classic emulates UID-level behavior only; authenticated sectors are not answered, and the `0x8C` raw command path has not been hardware-validated.
 - **Predator:** P1 scan/classification and the detail page are usable; P2 RECON requires a connectable target and marks `TRUNC` when the heap or time limit is hit; **P3 Honeypot has not been hardware-validated** (continuous start/stop, SD loot writing and exit cleanup are still to be confirmed). Loot is written to `/loot/hp_*.txt`.
 - **WhisperPair:** verdicts are only given for devices advertising the Fast Pair service and matching the 25-model key table; everything else reports `UNKNOWN`. Failed probes show an error code.
 - **SkeletonKey:** requires the target to accept a connection; enumeration is capped at 24/96/192 and marks truncation. Writes are limited to writable characteristics and the value must be entered as hex.
-- **Airoha Race:** bounded reads only — no flash writing and no RAM read path yet. The read-only session has not been tested, because no suitable Airoha RACE device was available.
+- **Airoha Race:** read-only only — no flash writing and no RAM read path yet. The session reads the build version, the BD_ADDR, the link key and one flash page per read, with up/down paging across a 256-page window. **The read-only session has not been tested, because no suitable Airoha RACE device was available.**
+- **Flock You:** matches device name, vendor registration number, vendor identification and service identifiers as separate evidence, so a hit always names the evidence that produced it. It scans actively to obtain names that only appear in the scan response, never connects and never writes to a target. **Matching has not been verified against real Flock hardware.**
+- **BLE Beacon:** parameters and advertising interval are fixed per preset; there is no field to edit the UUID, namespace or URL yet. The module refuses to start below 30 KB of free heap so the shared Bluetooth stack is not pushed into a low-memory state.
+- **SubGHz Read:** reads Flipper-format `.sub` files from `/subghz`, `/sub` and the card root, merging duplicates and tagging the origin per row. Raw pulse sequences and Princeton / CAME / Nice FLO fixed codes are supported; other types, frequencies and modulations are reported as unsupported. Playback uses the same Sub-GHz transmit path as the rest of the firmware.
 - HaleHound modules are compile-validated but were not all hardware-validated at release time.
 
 ---
@@ -798,7 +825,7 @@ Firmware binaries are published on the [Releases](https://github.com/silentfox20
 
 ### Firmware variants
 
-v1.9.6 is published in two pin-compatible variants built from the same source. Only the microSD chip-select and IR transmitter pins differ:
+v1.9.7 is published in two pin-compatible variants built from the same source. Only the microSD chip-select and IR transmitter pins differ:
 
 | Variant | microSD CS | IR TX | When to use |
 | --- | --- | --- | --- |
@@ -811,27 +838,27 @@ If you are unsure, flash **compat** first. A wrong variant usually shows up as a
 
 | File | Purpose | Flash address |
 | --- | --- | --- |
-| [`ESP32-DIV-V2-v1.9.6-compat-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-compat-full-16MB.bin) | **Recommended (compat).** Complete image: bootloader, partition table (two application slots), OTA data, and application | `0x0` |
-| [`ESP32-DIV-V2-v1.9.6-non_compat-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-non_compat-full-16MB.bin) | **Recommended (non_compat).** Complete image for the alternative SD/IR wiring | `0x0` |
-| [`ESP32-DIV-V2-v1.9.6-compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-compat-app.bin) | compat application image only, for a device that already has the two-slot layout | `0x10000` |
-| [`ESP32-DIV-V2-v1.9.6-non_compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-non_compat-app.bin) | non_compat application image only, for a device that already has the two-slot layout | `0x10000` |
-| [`ESP32-DIV-V2-v1.9.6-sha256sums.txt`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/ESP32-DIV-V2-v1.9.6-sha256sums.txt) | SHA-256 checksums for every build artifact | - |
-| [`DroneRX.apk`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/DroneRX.apk) | DroneX phone app (Android companion app) | - |
+| [`ESP32-DIV-V2-v1.9.7-compat-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.7/ESP32-DIV-V2-v1.9.7-compat-full-16MB.bin) | **Recommended (compat).** Complete image: bootloader, partition table (two application slots), OTA data, and application | `0x0` |
+| [`ESP32-DIV-V2-v1.9.7-non_compat-full-16MB.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.7/ESP32-DIV-V2-v1.9.7-non_compat-full-16MB.bin) | **Recommended (non_compat).** Complete image for the alternative SD/IR wiring | `0x0` |
+| [`ESP32-DIV-V2-v1.9.7-compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.7/ESP32-DIV-V2-v1.9.7-compat-app.bin) | compat application image only, for a device that already has the two-slot layout | `0x10000` |
+| [`ESP32-DIV-V2-v1.9.7-non_compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.7/ESP32-DIV-V2-v1.9.7-non_compat-app.bin) | non_compat application image only, for a device that already has the two-slot layout | `0x10000` |
+| [`sha256sums.txt`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.7/sha256sums.txt) | SHA-256 checksums for every build artifact | - |
+| [`DroneRX.apk`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.6/DroneRX.apk) | DroneX phone app (Android companion app); unchanged from v1.9.6, so it is not re-uploaded with this release | - |
 
 ### esptool
 
 Complete image (recommended for a new device, after a full erase, or to restore a device that cannot update itself):
 
 ```
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.6-compat-full-16MB.bin
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.6-non_compat-full-16MB.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.7-compat-full-16MB.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.7-non_compat-full-16MB.bin
 ```
 
 Application-only update (device must already use the `default_8MB` two-slot layout):
 
 ```
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.6-compat-app.bin
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.6-non_compat-app.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.7-compat-app.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.7-non_compat-app.bin
 ```
 
 ### Repository tools
@@ -843,7 +870,7 @@ The `tools/` directory contains build and distribution helpers:
 | `tools/esp32-div-flasher/` | Desktop flasher with bundled ESP32 / ESP32-S3 images |
 | `tools/esp32/`, `tools/esp32s3/` | Bootloader, partition table, ELF and MAP build artifacts per target |
 | `tools/flash_download_tool_3.9.5.zip` | Espressif Flash Download Tool |
-| `DroneRX.apk` (release asset) | DroneX phone app; the v1.9.6 source archive also bundles the same package as `tools/dronerxapp` |
+| `DroneRX.apk` (v1.9.6 release asset) | DroneX phone app; the v1.9.7 source archive also bundles the same package as `tools/dronerxapp` |
 
 Flashing from **Arduino IDE** works as well: enable **Erase All Flash Before Sketch Upload** and select the 16 MB flash size with the two-OTA-slot partition scheme used by this release.
 
@@ -932,7 +959,7 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 
 ## Known limitations
 
-The full v1.9.6 backlog, including current assessment and next-version plans, is tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+The full v1.9.7 backlog, including current assessment and next-version plans, is tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 - **Single radio:** Wi-Fi and BLE features are mutually exclusive while active. A STA connection locks the radio to the router channel, so full-channel Wi-Fi RID scanning is unavailable in STA mode.
 - **STA and Wi-Fi RID:** while STA is connected, promiscuous sniffing stays enabled but the radio is locked to the router channel. Only Wi-Fi RID beacons on that channel are received; BLE RID detection continues normally. Use the DroneX hotspot (AP) for full-channel Wi-Fi RID detection.
@@ -950,9 +977,11 @@ The full v1.9.6 backlog, including current assessment and next-version plans, is
 - **Station Scanner count:** the number of stations found is still noticeably lower than in v1.9.2. The station table (96 slots) and hop interval (350 ms) were enlarged in this build; the count itself is still under investigation.
 - **Deauther channel-change window:** if the router changes channel between two 15-second re-checks, deauth frames keep going to the old channel for up to 15 seconds until the next check corrects it.
 - **Packet Monitor write loss:** about 29% of capture slots are dropped when writing PCAP to SD because the card cannot keep up. The waterfall is unaffected, but captures are not guaranteed to be frame-complete.
+- **Packet Monitor heap fragmentation:** the capture pool is released on exit, but the largest free block can stay fragmented, so a later feature that needs one large contiguous allocation may degrade, refuse to start or report low memory. Rebooting restores it.
+- **Beacon Spammer / Probe Flood frame drops:** at very high frame rates the management-frame transmit queue can fill up; the send call then reports a no-memory error and some frames in that burst are skipped. The feature keeps running and usually recovers on the next transmit interval; lower the rate when a complete frame sequence matters.
 - **raw Replay target-side effect:** the six-slice 400 ms capture path and the neighbour-bin criteria were verified with a real 315 MHz remote, but the final transmit effect is unverified - the test target was a 2014 BMW 5-series rolling-code key, which cannot be replayed by design. Fixed-code (garage / rolling-shutter) replay testing is deferred to a later release.
 - **HaleHound Guardian heap:** after leaving Guardian, part of the heap is not returned. The feature remains usable; the remaining allocation is planned to be handled in a later release.
-- **HaleHound:** compile-validated; not every module has been hardware-validated. Station Scanner grading and the Deauther frame-form panel have not been tested on hardware.
+- **HaleHound:** compile-validated; not every module has been hardware-validated. Station Scanner grading and the Deauther frame-form panel have not been tested on hardware. **Airoha Race and Flock You have not been verified against real devices.**
 - **EAPOL Capture:** purely passive and requires a client to reconnect naturally.
 - **In-device updates:** Web OTA and SD Card Update require the two-slot partition table to be present already; they write into the inactive slot and alternate on each update. On a device with a single-slot layout they fail and the device reboots on the old firmware — flash the complete image at `0x0` once to recover.
 - **Battery and buzzer:** the buzzer shares a GPIO with the battery voltage divider on some hardware revisions; use it as an optional feature.
@@ -965,7 +994,7 @@ The full v1.9.6 backlog, including current assessment and next-version plans, is
 Two causes. If you flashed a binary built from source, make sure the build used **PSRAM=disabled** — with `PSRAM=opi` the PSRAM claims GPIO35/36/37, which the display uses, so the panel stays white. Also use **DIO** flash mode, not QIO or QOUT. If the screen is fine but the USB console stays silent, rebuild with **CDCOn Boot=Enabled** (`CDCOnBoot=cdc`); otherwise `Serial` goes to UART0.
 
 **Web OTA reboots immediately after pressing Update, and the device comes back on the old firmware.**
-The device has a single-slot partition table, so the update has nowhere valid to write. Web OTA and SD Card Update cannot fix this themselves. Flash `ESP32-DIV-V2-v1.9.6-compat-full-16MB.bin` (or the `non_compat` image for the alternative wiring) at `0x0` once (or upload from Arduino IDE with **Erase All Flash Before Sketch Upload** enabled); afterwards in-device updates work normally. See [Flashing](#flashing).
+The device has a single-slot partition table, so the update has nowhere valid to write. Web OTA and SD Card Update cannot fix this themselves. Flash `ESP32-DIV-V2-v1.9.7-compat-full-16MB.bin` (or the `non_compat` image for the alternative wiring) at `0x0` once (or upload from Arduino IDE with **Erase All Flash Before Sketch Upload** enabled); afterwards in-device updates work normally. See [Flashing](#flashing).
 
 **HaleHound or DroneX shows a license page.**
 The device MAC is not in the HaleHound allowlist, or the DroneX license is missing. More > Drone no longer requires a license; HaleHound uses the MAC allowlist and DroneX uses a separate ECDSA license.

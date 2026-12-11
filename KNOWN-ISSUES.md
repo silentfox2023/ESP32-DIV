@@ -1,7 +1,7 @@
-# ESP32-DIV v1.9.6 Known Issues and Next-Version Plan
+# ESP32-DIV v1.9.7 Known Issues and Next-Version Plan
 
-> Scope: `v1.9.6` (build 2026-12-06).
-> This file tracks only the limitations that remain and the next-version plan. Items fixed in 1.9.6 are listed in the [GitHub release notes](https://github.com/silentfox2023/ESP32-DIV/releases/tag/v1.9.6).
+> Scope: `v1.9.7` (build 2026-12-11).
+> This file tracks only the limitations that remain and the next-version plan. Items fixed in 1.9.7 are listed in the [GitHub release notes](https://github.com/silentfox2023/ESP32-DIV/releases/tag/v1.9.7).
 > The corresponding GitHub issues remain open in `silentfox2023/ESP32-DIV`; titles and numbers are given in each section.
 
 ## 1. Priority overview
@@ -158,7 +158,7 @@ Open a separate cleanup batch, enable `-Wall -Wextra`, fix by category, and do n
 
 Probe free heap before and after the history request in STA mode (same zero-risk VERBOSE probe approach as Section 2), identify whether the trough comes from response buffering or the connection pool, and only then pick a low-risk fix such as capping or paginating the response. Temporary workaround: refresh the page or reopen it.
 
-## 9. Existing functional limitations (still present in 1.9.6)
+## 9. Existing functional limitations (still present in 1.9.7)
 
 The items below are not regressions from this round. They are long-standing boundaries or hardware limits, and their behaviour is unchanged in this version.
 
@@ -171,7 +171,8 @@ The items below are not regressions from this round. They are long-standing boun
 ### 9.2 Heap fragmentation after Packet Monitor
 
 - The capture pool is allocated once on entry and released on exit, but the largest free block can still be fragmented.
-- A later feature that needs a large contiguous allocation may degrade, refuse to start, or report low memory; rebooting restores it.
+- When only the six-slot tier fits, a one-time notice on entry states the degraded slot count and the cause (low headroom or failed allocation); capture continues after confirmation, and the degradation only reduces buffer depth.
+- After leaving, a later feature that needs a large contiguous allocation may still degrade, refuse to start, or report low memory; rebooting restores it.
 - Capture itself is unaffected. Entering after another large-memory feature is not recommended.
 
 ### 9.3 Packet Monitor SD write loss
@@ -200,7 +201,9 @@ The items below are not regressions from this round. They are long-standing boun
 ### 9.8 HaleHound validation scope
 
 - HaleHound is mostly compile-validated; Station Scanner grading and the Deauther frame-form panel have not been tested on hardware.
-- The Airoha read-only session is untested because no suitable device was available; Beacon has not been soak-tested with multiple clients.
+- The Airoha Race read-only session, including the link-key read and flash paging added in this version, is **not verified on a real device** because no suitable Airoha RACE device was available.
+- The Flock You fingerprint table is **not verified on real Flock hardware**; both its evidence mapping and its false-positive rate still need field confirmation.
+- Wi-Fi Beacon has not been soak-tested with multiple clients; the three BLE Beacon presets are only verified to compile and to start advertising.
 - After leaving Guardian, part of the heap is not returned. The feature remains usable; this is planned for a later release.
 
 ### 9.9 Diagnostic log granularity
@@ -210,6 +213,6 @@ The items below are not regressions from this round. They are long-standing boun
 
 ## 10. Related documentation
 
-- Release notes: [GitHub Releases](https://github.com/silentfox2023/ESP32-DIV/releases)
+- Release notes: [GitHub release v1.9.7](https://github.com/silentfox2023/ESP32-DIV/releases/tag/v1.9.7)
 - Drone feature guide: [Drone_Feature.md](Drone_Feature.md)
 - README: [README.md](README.md)
