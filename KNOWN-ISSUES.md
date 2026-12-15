@@ -1,7 +1,7 @@
-# ESP32-DIV v1.9.7 Known Issues and Next-Version Plan
+# ESP32-DIV v1.9.8 Known Issues and Next-Version Plan
 
-> Scope: `v1.9.7` (build 2026-12-11).
-> This file tracks only the limitations that remain and the next-version plan. Items fixed in 1.9.7 are listed in the [GitHub release notes](https://github.com/silentfox2023/ESP32-DIV/releases/tag/v1.9.7).
+> Scope: `v1.9.8` (build 2026-12-14).
+> This file tracks only the limitations that remain and the next-version plan. Items fixed in 1.9.8 are listed in [RELEASE-NOTES_1.9.8_EN.md](RELEASE-NOTES_1.9.8_EN.md).
 > The corresponding GitHub issues remain open in `silentfox2023/ESP32-DIV`; titles and numbers are given in each section.
 
 ## 1. Priority overview
@@ -15,7 +15,7 @@
 | Next version | P2 | DroneX in STA mode occasionally shows a blank history page (free heap about 10-12K) | Local record | Probe the heap before and after the history request in STA mode; fix only without touching the verified heap paths |
 | Next version | P3 | 244 pre-existing warnings under strict compile mode | [#9](https://github.com/silentfox2023/ESP32-DIV/issues/9) | Handle as a separate cleanup batch, not mixed with feature changes |
 | Next version | P3 | Diagnostics have only the `VERBOSE` master switch, no LOG levels; a few error/degraded paths still print directly | Local record | Evaluate `LOG,0-3` levels and converge the remaining direct prints |
-| Not planned | Non-goal | BLE `0x0200` draft advertising | [#10](https://github.com/silentfox2023/ESP32-DIV/issues/10) | Explicitly not planned; keep the decision record |
+| Reception supported | Non-goal | BLE `0x0200` draft advertising | [#10](https://github.com/silentfox2023/ESP32-DIV/issues/10) | Reception is supported; transmission is explicitly not planned — keep the decision record |
 
 ## 2. AP mode `/pc` heavy load drops free heap by about 31K (P1, next version)
 
@@ -121,21 +121,26 @@ Integrate RID Spoof into the save / restore path of the shared Wi-Fi session, an
 
 Open a separate cleanup batch, enable `-Wall -Wextra`, fix by category, and do not mix it with behaviour changes in the same commit.
 
-## 7. BLE `0x0200` draft advertising (explicitly not planned)
+## 7. BLE `0x0200` draft advertising (reception supported, transmission not supported)
 
 **Conclusion**
 
-- Support for the BLE vendor-specific `0x0200` draft advertising is **explicitly not planned** and is not on the next-version plan.
+- Reception of BLE vendor-specific `0x0200` draft advertising is **supported**; transmission is **not supported**.
+
+**Scope**
+
+- Reception: the DroneX BLE receive path decodes `0x0200` frames as ODID payloads and feeds them into the same target and statistics pipeline as BLE ODID.
+- Transmission: no `0x0200` transmit capability is provided; only the simulator injection (`SIM 0200`) remains, for local self-test.
+- Counting basis (since 1.9.8): the `0x0200` counter is split into candidate frames and successfully parsed frames. The candidate count is not the number of received RID targets; a device that only broadcasts unrelated vendor data appears in the candidate count and not in the parsed count.
 
 **Reasons**
 
-- `0x0200` is vendor data at the draft stage, not a stable ASTM F3411 / GB 46750 broadcast.
-- Compared with the already supported Wi-Fi Beacon, NAN, and BLE ODID paths, its field value is low.
-- It adds maintenance cost and false-positive risk without a clear user benefit.
+- `0x0200` is vendor data at the draft stage; reception is cheap to implement and useful for field compatibility.
+- Transmission lacks a stable specification and carries high false-positive and maintenance cost with no clear benefit.
 
 **Status**
 
-- Not planned (keep the decision record).
+- Reception supported; transmission not supported (keep the decision record).
 
 ## 8. DroneX STA mode occasionally shows a blank history page at low free heap (P2, next version)
 
@@ -158,7 +163,7 @@ Open a separate cleanup batch, enable `-Wall -Wextra`, fix by category, and do n
 
 Probe free heap before and after the history request in STA mode (same zero-risk VERBOSE probe approach as Section 2), identify whether the trough comes from response buffering or the connection pool, and only then pick a low-risk fix such as capping or paginating the response. Temporary workaround: refresh the page or reopen it.
 
-## 9. Existing functional limitations (still present in 1.9.7)
+## 9. Existing functional limitations (still present in 1.9.8)
 
 The items below are not regressions from this round. They are long-standing boundaries or hardware limits, and their behaviour is unchanged in this version.
 
@@ -209,10 +214,33 @@ The items below are not regressions from this round. They are long-standing boun
 ### 9.9 Diagnostic log granularity
 
 - `VERBOSE,0/1` is the unified master switch and is off by default in release builds; most scan, heap and module diagnostics now follow it.
+- Since 1.9.8 the heap watermark line printed when a feature is entered or left is always on and does not require `VERBOSE` first; these lines print once per entry and once per exit and do not flood the console from a feature loop.
 - A few error/degraded paths still print directly, and there are no `LOG,0-3` levels yet; when finer control is needed, the only option is the master switch.
+
+### 9.10 SubGHz Read list limit and over-long paths
+
+- The list shows at most 16 `.sub` files and says so when more are present. The remaining files stay on the card; move or rename the earlier files and re-enter the module to see them.
+- Files whose path is too long are skipped silently and do not appear in the list. Move such files to a shallower folder (the card root, `/subghz` or `/sub`) if they are needed.
+- The transmit confirmation page shows at most 19 characters of the file name; the file that is selected and transmitted is still the complete one.
+
+### 9.11 Flock You hit table holds 12 entries
+
+- The hit table keeps at most 12 entries across two pages. A new hit does not push an existing entry out, so check or reset the list promptly when a site survey matters.
+- The limit is fixed at 12 and does not scale with free memory.
+
+### 9.12 `/api/drones` returns fewer targets at low free memory
+
+- The target list endpoint now checks free memory before every chunk. At low memory it still returns valid JSON, but the number of targets may be lower than the number actually tracked; refreshing the page restores the full list.
+- This is a deliberate degradation: a half-finished response is no longer produced. If only part of the list keeps appearing, free memory is genuinely low — leave other large-memory features or reboot.
+
+### 9.13 BLE extended advertising label
+
+- The Bluetooth report structure on this hardware does not expose a legacy/extended flag, so the BLE4 Legacy vs BLE5 extended label falls back to a length criterion: only advertising data longer than the legacy single-advertisement limit is treated as extended.
+- As a result, a target sent over extended advertising but carrying a single 25-byte message may still be labelled `BLE4 Legacy`; anything longer than one 25-byte message is always labelled extended.
+- The label affects display and troubleshooting only; decoding, merging and counting are unaffected.
 
 ## 10. Related documentation
 
-- Release notes: [GitHub release v1.9.7](https://github.com/silentfox2023/ESP32-DIV/releases/tag/v1.9.7)
-- Drone feature guide: [Drone_Feature.md](Drone_Feature.md)
+- Release notes: [RELEASE-NOTES_1.9.8_EN.md](RELEASE-NOTES_1.9.8_EN.md)
+- Developer notes: [DEV-NOTES_ESP32-DIV_HaleHound与Drone实现说明.md](DEV-NOTES_ESP32-DIV_HaleHound与Drone实现说明.md)
 - README: [README.md](README.md)
