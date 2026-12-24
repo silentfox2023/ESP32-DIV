@@ -1,246 +1,379 @@
-# ESP32-DIV v1.9.8 Known Issues and Next-Version Plan
+# ESP32-DIV v1.9.9 遗留问题与下版计划
 
-> Scope: `v1.9.8` (build 2026-12-14).
-> This file tracks only the limitations that remain and the next-version plan. Items fixed in 1.9.8 are listed in [RELEASE-NOTES_1.9.8_EN.md](RELEASE-NOTES_1.9.8_EN.md).
-> The corresponding GitHub issues remain open in `silentfox2023/ESP32-DIV`; titles and numbers are given in each section.
+> 适用范围：`v1.9.9`（2026-12-24 构建）。
+> 本文件只登记仍存在的限制与下版计划；已在 1.9.9 修复的项目见 [RELEASE-NOTES_1.9.9.md](RELEASE-NOTES_1.9.9.md)，1.9.8 的修复条目见 [RELEASE-NOTES_1.9.8.md](RELEASE-NOTES_1.9.8.md)。
+> 对应的 GitHub issue 仍开在 `silentfox2023/ESP32-DIV`，标题与编号见各节。
 
-## 1. Priority overview
+## 1. 优先级总览
 
-| Status | Priority | Issue | GitHub issue | Next-version action |
+| 状态 | 优先级 | 问题 | GitHub issue | 下版动作 |
 | --- | --- | --- | --- | --- |
-| Next version | P1 | AP mode `/pc` heavy load drops free heap by about 31K in one step | [#11](https://github.com/silentfox2023/ESP32-DIV/issues/11) | Add a VERBOSE probe to locate the 31K owner, then choose capping / pagination / throttling |
-| Next version | P1 | Occasional first-connection failure in AP mode | [#6](https://github.com/silentfox2023/ESP32-DIV/issues/6) | Collect association / DHCP logs; run an AP-only / APSTA comparison |
-| Next version | P2 | Targets without a valid SN cannot be merged across links | [#7](https://github.com/silentfox2023/ESP32-DIV/issues/7) | Evaluate a conservative second criterion; do not merge by MAC |
-| Next version | P2 | RID Spoof exit does not call `esp_wifi_stop` / does not restore STA | [#8](https://github.com/silentfox2023/ESP32-DIV/issues/8) | Unify with the shared Wi-Fi session layer |
-| Next version | P2 | DroneX in STA mode occasionally shows a blank history page (free heap about 10-12K) | Local record | Probe the heap before and after the history request in STA mode; fix only without touching the verified heap paths |
-| Next version | P3 | 244 pre-existing warnings under strict compile mode | [#9](https://github.com/silentfox2023/ESP32-DIV/issues/9) | Handle as a separate cleanup batch, not mixed with feature changes |
-| Next version | P3 | Diagnostics have only the `VERBOSE` master switch, no LOG levels; a few error/degraded paths still print directly | Local record | Evaluate `LOG,0-3` levels and converge the remaining direct prints |
-| Reception supported | Non-goal | BLE `0x0200` draft advertising | [#10](https://github.com/silentfox2023/ESP32-DIV/issues/10) | Reception is supported; transmission is explicitly not planned — keep the decision record |
+| 下版处理 | P1 | AP 模式 `/pc` 重负载使 free heap 一次性下降约 31K | [#11](https://github.com/silentfox2023/ESP32-DIV/issues/11) | 先用 VERBOSE 探针定位 31K 所有者，再定限幅 / 分页 / 节流 |
+| 下版处理 | P1 | AP 模式首次连接偶发失败 | [#6](https://github.com/silentfox2023/ESP32-DIV/issues/6) | 采集关联 / DHCP 日志，做 AP-only / APSTA 对照 |
+| 下版处理 | P2 | 无有效 SN 目标无法跨链路合并 | [#7](https://github.com/silentfox2023/ESP32-DIV/issues/7) | 评估保守的第二判据，不按 MAC 直接合并 |
+| 下版处理 | P2 | Spoof 退出未 `esp_wifi_stop` / 未恢复 STA | [#8](https://github.com/silentfox2023/ESP32-DIV/issues/8) | 与共享 WiFi 会话层统一 |
+| 下版处理 | P2 | DroneX STA 模式偶发打开历史页面空白（free heap 约 10–12K） | 本地记录 | 在 STA 下探测历史请求前后的堆；仅在不改动已验证堆路径的前提下修复 |
+| 下版处理 | P3 | 严格编译模式 244 条既有警告 | [#9](https://github.com/silentfox2023/ESP32-DIV/issues/9) | 单独清理批次，不与功能改动混提 |
+| 下版处理 | P3 | 诊断日志只有 `VERBOSE` 总开关，没有 LOG 分级；少量错误/降级路径仍直接打印 | 本地记录 | 评估 `LOG,0-3` 分级并收敛剩余直打路径 |
+| 已支持接收 | 非目标 | BLE `0x0200` 草案广播 | [#10](https://github.com/silentfox2023/ESP32-DIV/issues/10) | 接收已支持；发射明确不做，保留决策记录 |
 
-## 2. AP mode `/pc` heavy load drops free heap by about 31K (P1, next version)
+## 2. AP 模式下 `/pc` 重负载导致 free heap 一次性下降约 31K（P1，下版处理）
 
-**Symptom**
+**现象**
 
-- In AP mode, running the heavy `/pc` workload makes free heap drop in a single step from about 42K to 7.7-9.0K (about 31K) between 11:26:10 and 11:26:25, after which it plateaus.
-- In the same boot cycle, switching to STA + `/m` and running the same functions (RID receive/transmit, viewing and deleting history) keeps the heap stable at about 40K, indicating recoverable temporary TX/driver buffers rather than a leak.
+- AP 模式下用 `/pc` 重负载运行时，`free heap` 在 11:26:10 → 11:26:25 之间一次性从约 42K 跌到 7.7–9.0K（约 31K），随后平台化。
+- 同一启动周期内换成 STA + `/m` 运行同样的功能（RID 收 / 发、查看与删除历史），堆稳定在约 40K，说明这是可回收的临时发送 / 驱动缓冲，不是泄漏。
 
-**Current assessment**
+**当前判断**
 
-- The likely trigger is the 15-20KB maximum response burst from `/api/history`, which expands the buffer pool.
+- 触发点疑似 `/api/history` 的 15–20KB 最大响应突发，把缓冲池撑开。
 
-**Risk**
+**风险**
 
-- A further large request during the trough may fail allocation and the connection may be dropped.
+- 低谷期间再来大请求可能分配失败，连接被断。
 
-**Status**
+**状态**
 
-- Deferred to the next version.
+- 下版处理。
 
-**Next steps**
+**下一步**
 
-Add a zero-risk VERBOSE probe first (print `free` and `blk` before and after `handleClient()`), reproduce `/api/history` once to identify the real owner of the ~31KB, then decide between capping/pagination and throttling. Do not change code before this analysis is complete.
+先加零风险 VERBOSE 探针（在 `handleClient()` 前后打印 `free` / `blk`），复现一次 `/api/history` 定位那 31KB 的真实所有者，再决定是限幅 / 分页还是节流；在此之前不改代码。
 
-**Related issue:** [#11](https://github.com/silentfox2023/ESP32-DIV/issues/11)
+**相关 issue**：[#11](https://github.com/silentfox2023/ESP32-DIV/issues/11)
 
-## 3. Occasional first-connection failure in AP mode (P1, next version)
+## 3. AP 模式首次连接偶发失败（P1，下版处理）
 
-**Symptom**
+**现象**
 
-- When a phone connects to the DroneX / ESP32-DIV hotspot for the first time, it occasionally reports that no IP was obtained or refuses to join.
-- Reconnecting once usually succeeds.
+- 手机首次连接 DroneX / ESP32-DIV 热点时，偶发提示未获取 IP 或拒绝加入。
+- 重试一次通常可以连上。
 
-**Current assessment**
+**当前判断**
 
-- The failure happens at the association / DHCP stage, not at the web server stage.
-- There are zero HTTP requests during the failure and the heap is healthy, so it is unrelated to the web server or heap usage.
-- It is a Wi-Fi coexistence / AP association issue; not fixed in this version.
+- 失败发生在关联 / DHCP 阶段，不是网页服务阶段。
+- 失败期间零 HTTP 请求，堆健康，因此与 Web 服务、堆占用无关。
+- 属于 WiFi 共存 / AP 关联问题，本版未修。
 
-**Status**
+**状态**
 
-- Deferred to the next version.
+- 下版处理。
 
-**Next steps**
+**下一步**
 
-Collect serial logs from the association and DHCP stages, run AP-only versus APSTA comparison experiments, and test a controlled reassociation strategy. Temporary workaround: reconnect once after the first failure, or reboot the device.
+采集关联与 DHCP 阶段的串口日志，做 AP-only 与 APSTA 的对照实验，并测试受控的重新关联策略。临时规避方式：首次失败后重连一次，或重启设备。
 
-## 4. Targets without a valid SN show `MACxxxx` (P2, next version)
+## 4. 无有效 SN 的目标显示 `MACxxxx`（P2，下版处理）
 
-**Symptom**
+**现象**
 
-- When a target has no valid serial number, the list shows a `MACxxxx` placeholder.
-- The Wi-Fi and BLE observations of the same drone cannot be merged, so two rows appear in the list.
-- Within the 30-second window `DRN` briefly over-counts and falls back automatically after the timeout.
+- 目标没有有效序列号时，列表显示 `MACxxxx` 占位。
+- 同一架无人机的 Wi-Fi 与 BLE 观测无法合并，列表出现两行。
+- 30 秒窗口内 `DRN` 会短暂虚增，超时后自动回落。
 
-**Current assessment**
+**当前判断**
 
-- By design, the SN is the target identity and the MAC is only a link identity; without an SN there is no safe merge key.
-- This is not data corruption but a temporary duplicate count.
+- 设计上 SN 才是目标身份，MAC 只是链路身份；没有 SN 时不存在安全的合并键。
+- 这不是数据损坏，属于暂时的重复计数。
 
-**Status**
+**状态**
 
-- Deferred to the next version.
+- 下版处理。
 
-**Next steps**
+**下一步**
 
-Evaluate a conservative second criterion (for example model + position / time window), or only flag "possibly duplicate" in the UI without automatic merging. Do not merge by MAC alone, otherwise different links or different targets would be wrongly merged into one row.
+评估保守的第二判据（例如机型 + 位置 / 时间窗口），或只在界面上提示“可能重复”，不自动合并。不得只按 MAC 合并，否则会把不同链路或不同目标误并成一条。
 
-## 5. Wi-Fi state not cleaned up when RID Spoof exits (P2, next version)
+## 5. Spoof 退出时 WiFi 状态未清理（P2，下版处理）
 
-**Symptom**
+**现象**
 
-- When exiting RID Spoof, the saved mode and AP channel are restored, but `esp_wifi_stop()` is not called consistently and the pre-entry STA state is not restored on all paths.
+- 退出 RID Spoof 时会恢复保存的模式与 AP 信道，但没有统一调用 `esp_wifi_stop()`，也没有在所有路径恢复进入前的 STA 状态。
 
-**Current assessment**
+**当前判断**
 
-- Not done in this version, to avoid changing the shared Wi-Fi session lifecycle in a feature release.
+- 本版不做，避免在功能版本里改动共享 WiFi 会话生命周期。
 
-**Status**
+**状态**
 
-- Deferred to the next version.
+- 下版处理。
 
-**Next steps**
+**下一步**
 
-Integrate RID Spoof into the save / restore path of the shared Wi-Fi session, and regression-test both Spoof -> RID Scanner and Spoof -> other Wi-Fi tools.
+把 RID Spoof 接入共享 WiFi 会话的保存 / 恢复路径，并回归 Spoof → RID Scanner、Spoof → 其它 WiFi 工具两条链路。
 
-## 6. 244 pre-existing warnings under strict compile mode (P3, next version)
+## 6. 严格编译模式 244 条既有警告（P3，下版处理）
 
-**Symptom**
+**现象**
 
-- Strict compile mode reports 244 pre-existing warnings, mainly unused functions / variables, `%lu` type mismatches, and `memset` on non-trivial structures.
+- 严格编译模式报告 244 条既有警告，主要包括：未使用函数 / 变量、`%lu` 类型不匹配、对非平凡结构使用 `memset` 等。
 
-**Current assessment**
+**当前判断**
 
-- No runtime impact observed.
-- Not cleaned up in this version, to keep the functional changes focused.
+- 未观察到运行影响。
+- 本版未清理，保持功能改动聚焦。
 
-**Status**
+**状态**
 
-- Deferred to the next version.
+- 下版处理。
 
-**Next steps**
+**下一步**
 
-Open a separate cleanup batch, enable `-Wall -Wextra`, fix by category, and do not mix it with behaviour changes in the same commit.
+单独开清理批次，启用 `-Wall -Wextra`，按类别修复，不与行为改动混在同一次提交。
 
-## 7. BLE `0x0200` draft advertising (reception supported, transmission not supported)
+## 7. BLE `0x0200` 草案广播（支持接收，不支持发射）
 
-**Conclusion**
+**结论**
 
-- Reception of BLE vendor-specific `0x0200` draft advertising is **supported**; transmission is **not supported**.
+- BLE 厂商自定义 `0x0200` 草案广播**支持接收**；**不支持发射**。
 
-**Scope**
+**适用范围**
 
-- Reception: the DroneX BLE receive path decodes `0x0200` frames as ODID payloads and feeds them into the same target and statistics pipeline as BLE ODID.
-- Transmission: no `0x0200` transmit capability is provided; only the simulator injection (`SIM 0200`) remains, for local self-test.
-- Counting basis (since 1.9.8): the `0x0200` counter is split into candidate frames and successfully parsed frames. The candidate count is not the number of received RID targets; a device that only broadcasts unrelated vendor data appears in the candidate count and not in the parsed count.
+- 接收：DroneX 的 BLE 接收路径按 ODID 载荷解析 `0x0200` 帧，解析后与 BLE ODID 走同一条目标落库与统计链路。
+- 发射：不提供 `0x0200` 发射能力；仅保留模拟器注入（`SIM 0200`）用于本机自检。
+- 统计口径（1.9.8 起）：`0x0200` 拆成“候选帧”与“解析成功帧”两个计数，候选帧数不等于收到的 RID 目标数；只广播无关厂商数据的设备会出现在候选帧里，不会出现在解析成功帧里。
 
-**Reasons**
+**原因**
 
-- `0x0200` is vendor data at the draft stage; reception is cheap to implement and useful for field compatibility.
-- Transmission lacks a stable specification and carries high false-positive and maintenance cost with no clear benefit.
+- `0x0200` 是草案阶段的厂商数据，接收侧实现成本低且对现场兼容性有价值。
+- 发射侧缺少稳定规范，误报与维护成本高，收益不明确。
 
-**Status**
+**状态**
 
-- Reception supported; transmission not supported (keep the decision record).
+- 接收已支持；发射不支持（保留决策记录）。
 
-## 8. DroneX STA mode occasionally shows a blank history page at low free heap (P2, next version)
+## 8. DroneX STA 模式偶发打开历史页面空白（free heap 偏低，P2，下版处理）
 
-**Symptom**
+**现象**
 
-- In STA mode, DroneX occasionally shows a blank history page when the page is opened, and free heap at that moment has dropped to about 10-12K.
-- Refreshing the page or reopening it restores the list.
+- STA 模式下，DroneX 偶尔在打开历史页面时显示空白，此时 free heap 已降到约 10–12K。
+- 刷新页面或重新打开页面即可恢复列表显示。
 
-**Current assessment**
+**当前判断**
 
-- The blank page coincides with the low-heap trough; at that point the history response cannot be built and sent completely.
-- It is likely tied to the temporary TX / driver buffers used for the history response, in the same family as the `/pc` heap drop described in Section 2.
-- The failure is recoverable and does not affect the persisted history data.
+- 空白现象与堆低谷同时出现，此时历史响应无法完整生成并发送。
+- 疑似与历史响应占用的临时发送 / 驱动缓冲有关，与第 2 节 `/pc` 的堆下降属同一类问题。
+- 故障可恢复，不影响已持久化的历史数据。
 
-**Status**
+**状态**
 
-- Not fixed in this version. Fixing it would require changes to heap-related logic, which could regress the already-verified normal AP/STA connections.
+- 本版不修复。修复需要改动堆相关逻辑，可能影响已验证正常的 AP / STA 连接。
 
-**Next steps**
+**下一步**
 
-Probe free heap before and after the history request in STA mode (same zero-risk VERBOSE probe approach as Section 2), identify whether the trough comes from response buffering or the connection pool, and only then pick a low-risk fix such as capping or paginating the response. Temporary workaround: refresh the page or reopen it.
+在 STA 模式下按第 2 节的零风险 VERBOSE 探针方式，打印历史请求前后的 `free` / `blk`，判断低谷来自响应缓冲还是连接池，再选择限幅或分页等低风险方案；在定位之前不改代码。临时规避方式：刷新页面或重新打开。
 
-## 9. Existing functional limitations (still present in 1.9.8)
+## 9. 既有功能限制（1.9.9 仍存在）
 
-The items below are not regressions from this round. They are long-standing boundaries or hardware limits, and their behaviour is unchanged in this version.
+以下项目不是本轮回归，均为长期存在的边界或硬件限制，本版不改变其行为。
 
-### 9.1 `ESP_ERR_NO_MEM` transmit failures in Beacon Spammer / Probe Flood
+### 9.1 Beacon Spammer / Probe Flood 的 `ESP_ERR_NO_MEM` 发送失败
 
-- At very high frame rates the management-frame transmit queue can fill up, and `esp_wifi_80211_tx` returns `ESP_ERR_WIFI_NO_MEM` (257).
-- Some frames in that burst are skipped; the feature keeps running and usually recovers on the next transmit interval.
-- This is not a crash or a disconnect. When a complete frame sequence matters, lower the rate or use a dedicated test environment.
+- 极高帧率下，管理帧发送队列会被打满，`esp_wifi_80211_tx` 返回 `ESP_ERR_NO_MEM`（257）。这是驱动管理帧缓冲池（容量约 40–50 帧、回补约 15 帧/240 ms）的容量边界，不是缺陷。
+- v1.9.9 起两者对 257 已有专门分支：Probe Flood 一轮 ≤10 帧、遇 257 立刻收手并逐级拉长 tick，界面 `RSP: n (all m)` 自证目标是否回应，257 不再被误报成 `Radio unusable`；Beacon Spammer 限流打印、起播前落定、失败轮多等几拍。
+- 该批次中部分帧仍会被跳过；功能继续运行，下一个发送周期自行恢复。需要完整帧序列时，降低发送速率或改用专用测试环境。
 
-### 9.2 Heap fragmentation after Packet Monitor
+### 9.2 Packet Monitor 退出后的堆碎片
 
-- The capture pool is allocated once on entry and released on exit, but the largest free block can still be fragmented.
-- When only the six-slot tier fits, a one-time notice on entry states the degraded slot count and the cause (low headroom or failed allocation); capture continues after confirmation, and the degradation only reduces buffer depth.
-- After leaving, a later feature that needs a large contiguous allocation may still degrade, refuse to start, or report low memory; rebooting restores it.
-- Capture itself is unaffected. Entering after another large-memory feature is not recommended.
+- 抓包缓冲改为进入时一次性分配、退出时释放，但最大连续堆（largest free block）可能仍被碎片化。
+- 进入时若只能降到 6 槽，会弹一次降级说明（槽位数 + 原因：余量偏低或分配失败），确认后继续抓包；降级本身只影响缓冲深度。
+- 退出之后需要大块连续内存的功能仍可能降级、拒绝进入或提示内存不足；重启设备可恢复。
+- 抓包本身不受影响，但进入前建议确认设备已完成其它大内存功能。
 
-### 9.3 Packet Monitor SD write loss
+### 9.3 Packet Monitor 写 SD 丢槽
 
-- About 29% of capture slots are dropped when writing PCAP to SD because the card cannot keep up; the waterfall is unaffected.
-- Captures are not guaranteed to be frame-complete. Use a fast card and keep individual sessions short when the capture matters.
+- 写 PCAP 到 SD 时约 29% 的抓包槽位会因卡速不足被丢弃；瀑布图不受影响。
+- 捕获文件不保证帧完整，重要抓包建议使用高速卡并缩短单次记录时长。
 
-### 9.4 Replay Hunt protocols that are not decoded
+### 9.4 Replay Hunt 部分协议未解码
 
-- Some rolling-code and vendor-proprietary remotes are still not decoded.
-- Such captures can now be saved as `RAW-` profiles (with the `RAW / undecoded signal` note), but protocol-level field display and protocol-aware replay are not available for them yet.
+- 部分滚动码与厂商私有协议仍无法解码。
+- 这类信号现在可以保存为 `RAW-` 档案（带 `RAW / undecoded signal` 提示），但暂不支持协议级参数展示与协议感知重放。
 
-### 9.5 NAN on-screen counter below the theoretical total
+### 9.5 NAN 屏幕计数低于理论值
 
-- NAN frames are received, parsed into targets, and counted into `DRN`. The on-screen `NAN` counter is lower than the theoretical total because Wi-Fi and BLE run in phases and the radio sleeps.
-- A two-unit test measured about 81% of the theoretical count. This is a counting-basis difference and does not affect target discovery.
+- NAN 帧可正常接收、解析为目标并计入 `DRN`；屏幕 `NAN` 计数低于理论总量，是因为 Wi-Fi 与 BLE 分阶段运行且射频会休眠。
+- 双机互测实测约为理论值的 81%，属计数口径差异，不影响目标发现。
 
-### 9.6 Station Scanner count is low
+### 9.6 Station Scanner 站点数偏低
 
-- The number of stations found is still noticeably lower than in v1.9.2. The station table (96 slots) and hop interval (350 ms) were adjusted, but the count itself is still under investigation.
+- 扫到的客户端站点数仍明显少于 v1.9.2；站点表（96 槽）与跳频间隔（350 ms）已调整，数量本身仍在排查。
 
-### 9.7 Deauther channel-change window
+### 9.7 Deauther 信道切换窗口
 
-- If the router changes channel between two 15-second re-checks, deauth frames keep going to the old channel for up to 15 seconds until the next check corrects it.
+- 若路由器在两次 15 秒复查之间切换信道，deauth 帧最多会继续发往旧信道约 15 秒，直到下一次复查纠正。
 
-### 9.8 HaleHound validation scope
+### 9.8 HaleHound 验证范围
 
-- HaleHound is mostly compile-validated; Station Scanner grading and the Deauther frame-form panel have not been tested on hardware.
-- The Airoha Race read-only session, including the link-key read and flash paging added in this version, is **not verified on a real device** because no suitable Airoha RACE device was available.
-- The Flock You fingerprint table is **not verified on real Flock hardware**; both its evidence mapping and its false-positive rate still need field confirmation.
-- Wi-Fi Beacon has not been soak-tested with multiple clients; the three BLE Beacon presets are only verified to compile and to start advertising.
-- After leaving Guardian, part of the heap is not returned. The feature remains usable; this is planned for a later release.
+- HaleHound 以编译验证为主；Station Scanner 分级与 Deauther 形态面板尚未上机验证。
+- Airoha Race 的只读会话（含本版新增的链路密钥读取与 flash 翻页）因缺少合适设备，仍**未在真实设备上验证**。
+- Flock You 的指纹匹配表**未在真实 Flock 设备上验证**，命中依据与误报率都需要现场取证。
+- Beacon 未做长跑与多客户端测试；BLE Beacon 的三种预设只做了编译与广播链路验证。
+- Guardian 退出后部分堆未归还，功能仍可用，后续版本处理。
 
-### 9.9 Diagnostic log granularity
+### 9.9 诊断日志粒度
 
-- `VERBOSE,0/1` is the unified master switch and is off by default in release builds; most scan, heap and module diagnostics now follow it.
-- Since 1.9.8 the heap watermark line printed when a feature is entered or left is always on and does not require `VERBOSE` first; these lines print once per entry and once per exit and do not flood the console from a feature loop.
-- A few error/degraded paths still print directly, and there are no `LOG,0-3` levels yet; when finer control is needed, the only option is the master switch.
+- `VERBOSE,0/1` 已作为统一总开关，发布版默认关闭，大部分扫描、堆与模组诊断已收敛到该开关。
+- 各功能进入/退出时的堆水位日志自 1.9.8 起为常驻输出，不需要先打开 `VERBOSE`；这类日志每次进出各一行，不随功能循环刷屏。
+- 少数错误/降级路径仍会直接打印，且尚未提供 `LOG,0-3` 分级；需要精细控制日志量时只能整体开关。
 
-### 9.10 SubGHz Read list limit and over-long paths
+### 9.10 SubGHz Read 的列表上限与超长路径
 
-- The list shows at most 16 `.sub` files and says so when more are present. The remaining files stay on the card; move or rename the earlier files and re-enter the module to see them.
-- Files whose path is too long are skipped silently and do not appear in the list. Move such files to a shallower folder (the card root, `/subghz` or `/sub`) if they are needed.
-- The transmit confirmation page shows at most 19 characters of the file name; the file that is selected and transmitted is still the complete one.
+- 列表最多显示 16 个 `.sub` 档案，超出时提示只显示前 16 个；超出的档案仍在卡上，移走或改名前面的档案后重新进入即可看到。
+- 路径超长的档案直接跳过，不出现在列表中，也不会报错；确需使用时请把档案移到浅层目录（如卡根目录、`/subghz`、`/sub`）。
+- 发射确认页的文件名最多显示 19 个字符，超出部分省略，实际选择与发射的仍是完整档案。
 
-### 9.11 Flock You hit table holds 12 entries
+### 9.11 Flock You 命中表 12 条
 
-- The hit table keeps at most 12 entries across two pages. A new hit does not push an existing entry out, so check or reset the list promptly when a site survey matters.
-- The limit is fixed at 12 and does not scale with free memory.
+- 命中表最多保留 12 条，分两页展示；超出后新命中不会挤掉已有条目，需要现场记录时请及时查看或复位列表。
+- 12 条是固定上限，不随内存余量变化。
 
-### 9.12 `/api/drones` returns fewer targets at low free memory
+### 9.12 `/api/drones` 在低堆时目标数减少
 
-- The target list endpoint now checks free memory before every chunk. At low memory it still returns valid JSON, but the number of targets may be lower than the number actually tracked; refreshing the page restores the full list.
-- This is a deliberate degradation: a half-finished response is no longer produced. If only part of the list keeps appearing, free memory is genuinely low — leave other large-memory features or reboot.
+- 目标列表接口改为每片输出前检查内存水位：低堆时仍返回合法 JSON，但目标数可能少于实际在册目标，刷新页面即可恢复完整列表。
+- 这是有意的降级，不再出现半截响应；若长期只能看到部分目标，说明堆已明显偏低，建议退出其它大内存功能或重启设备。
 
-### 9.13 BLE extended advertising label
+### 9.13 BLE 扩展广播的标注口径
 
-- The Bluetooth report structure on this hardware does not expose a legacy/extended flag, so the BLE4 Legacy vs BLE5 extended label falls back to a length criterion: only advertising data longer than the legacy single-advertisement limit is treated as extended.
-- As a result, a target sent over extended advertising but carrying a single 25-byte message may still be labelled `BLE4 Legacy`; anything longer than one 25-byte message is always labelled extended.
-- The label affects display and troubleshooting only; decoding, merging and counting are unaffected.
+- 本机蓝牙报告结构不提供 legacy / extended 标志，因此 BLE4 Legacy 与 BLE5 扩展广播的标注退化为长度判据：广播数据长度超过单条传统广播上限才判为扩展广播。
+- 后果是“单条 25 字节消息、但通过扩展广播发出”的目标可能被标注为 BLE4 Legacy；载荷超过一条 25 字节消息的目标一定标为扩展广播。
+- 标注只影响展示与排查，不影响解码、合并与计数。
 
-## 10. Related documentation
+### 9.14 BLE Spam 的 Fast Pair 在部分 Android 机型上不弹配对卡片（手机侧环境，固件不做改动）
 
-- Release notes: [RELEASE-NOTES_1.9.8_EN.md](RELEASE-NOTES_1.9.8_EN.md)
-- Developer notes: [DEV-NOTES_ESP32-DIV_HaleHound与Drone实现说明.md](DEV-NOTES_ESP32-DIV_HaleHound与Drone实现说明.md)
-- README: [README.md](README.md)
+**现象**
+
+- BLE Spam 发出的 Fast Pair 广播（如 `FP DD4959`）能在手机的蓝牙扫描列表里看到设备名，但不弹半页配对卡片。
+- 同一固件在 Windows 上 Swift Pair 可正常弹窗，说明广播本身能被系统识别。
+
+**已核实的环境**
+
+- 测试机 vivo X Fold6 国行 OriginOS；Google Play 服务版本 `26.49.34`。
+- `dumpsys package com.google.android.gms` 中 Fast Pair 组件齐全：`HalfSheetActivity`、`GcmBroadcastReceiver`、`FastPairSliceProvider`、`WearableDeviceListenerService` 等。
+- `dumpsys account` 已登录 `type=com.google` 账号；`location_mode=3`。
+
+**诊断结论**
+
+- 抓 30 秒 `adb logcat` 过滤 `fastpair|halfsheet|nearby`，只有 `NearbyPresence` 行，**没有任何 FastPair 解析日志**，说明 GMS 没有处理这条广播。
+- `ping www.google.com` 返回 `198.18.0.33`（代理 TUN 的 fake-IP 段），GMS 实际拿不到 Google 后端。
+- 判断为 GMS 侧 Fast Pair 扫描 / 特性开关未启用，不是固件广播格式问题。
+
+**载荷核对**
+
+- 广播结构符合 Fast Pair 规范：Flags `0x06`、Complete 16-bit UUID `0xFE2C`、Service Data 携带 3 字节 Model ID（高字节在前）、广播间隔 20 ms。
+- 与规范有两处差异，但不影响首次弹窗：TX Power 为随机值（`random(121)-100`，真实设备固定 -14/-21 dBm）；地址每 3.5–5 s 轮换，而规范要求配对模式下地址不轮换。
+
+**决定**
+
+- 固件侧不再为此做改动：不补 Fast Pair GATT 应答器、不改 TX Power、不改地址轮换。
+- 理由：GATT 应答器只影响“点开卡片之后”的握手，且缺少型号私钥无法完成配对，对弹窗命中率没有实质提升。
+
+**自行验证方法**
+
+- 换一台带 GMS 且能访问 Google 的机型重试。
+- 或用一副真实 Fast Pair 耳机在同一距离（0.3 m 内）对照：真耳机也不弹，即可判定为手机侧环境问题。
+
+**状态**
+
+- 不修复（手机侧环境问题，保留决策记录）。
+
+### 9.15 SD 卡热插拔后重挂载失败（暂不修复）
+
+**现象**
+
+- 卡在拔出前可正常读写；重新插入后能检测到卡（串口 `SD Card detected`），但紧接着连续两次在 1 ms 内挂载失败，并打印 `[SD] WARN: mount failed — card unavailable until retry`，之后靠等待重试自行恢复。
+
+**根因**
+
+- 固定大小的盘符槽与 FATFS VFS 槽（`FF_VOLUMES = 2`）被半卸载残留占满：`SD.begin()` 在库层前置阶段直接返回（`sdcard_init()` 取不到空盘符槽，或 `esp_vfs_fat_register("/sd")` 取不到空挂载槽），根本没有访问卡。
+- 拔卡路径只翻标志（`sd_mounted=false`、`s_sdNeedsInit=true`），不做 `SD.end()`、不注销 VFS、不回收盘符槽。
+- `spiEnsureSD()` 的卸载点被 `SD.cardType() != CARD_NONE` 门控，而 `cardType()` 依赖库内 `_pdrv` 与缓存类型；`_pdrv` 已是 `0xFF` 时门控为假，卸载被跳过，库内残留无人回收。
+- `SD.begin()` 段落无互斥，主循环与 core0 侧（串口导出、HaleHound、SubGHz 等共用 `isSDCardAvailable()`）可能同时看到 `_pdrv == 0xFF` 而各自取槽，后写者覆盖 `_pdrv`，形成双占槽的无主挂载。
+- 1.9.4 移除了 `subghz.cpp` 里唯一的 `ff_diskio` 槽位回收路径，但承诺迁入的 `spiEnsureSD()` 只补了 VFS 清理，槽位回收从未落地（全工程已无 `ff_diskio_register/get_drive` 的实际调用）。
+
+**证据要点**
+
+- `[SD] ensure: fail dt=1/1/-1 ms`（下一次为 `dt=0/1/-1 ms`）：任何进入卡初始化的失败都会因 `sdWait(500)` 与重试 `delay(100)` 而 ≥100 ms，0~1 ms 说明这几次 `SD.begin()` 未上总线，属库层前置失败。
+- 三处返回 259（`fat_unreg` / `vfs_unreg` / `diag vfs`，即 `ESP_ERR_INVALID_STATE`）：`/sd` 在 FatFs-VFS 与通用 VFS 两张表里都不存在，排除“挂载点重复注册”；`heap=48944 / block=26612` 排除 malloc 失败。
+- `probe(after-begin-fail#1): idle=0xFF` 两次成立：CS 为高时 MISO 空闲为高，总线上没有其它从机抢线，SPI 总线与 CS 释放正常；随后一次 `r1=0x01` 说明卡在 IDLE 状态且能应答 CMD0，卡侧正常（首探的 `r1=0xC0` 起始位为 1，不是合法 R1，属刚上电未稳定的采样错位）。
+
+**后续处理方向**
+
+- P0：在 `spiEnsureSD()` 的失败分支补槽位回收（注销 `/sd` + 逐槽清 `ff_diskio` 注册），并以“无卡 + 确实无空闲槽 + 每个插拔边沿只做一次”三重门控。
+- P1：把拔卡卸载做成配平账本，取消 `cardType()` 门控，卸载后校验槽位是否真的归还。
+- P2：给 `SD.begin()` 段落加不阻塞的互斥，消除跨核双占槽。
+- P3：失败分支追加一次 `ff_diskio_get_drive()` 结果日志，区分是盘符槽还是 FATFS VFS 槽被占满。
+
+**决定**
+
+- 暂不修复，留待后续版本：本轮只做定位与存档，不改源码（涉及共享 SPI/SD 公共路径，需先报备影响面）。
+- 现有兜底：失败后进入 300 ms 熔断，之后由上层再次触发挂载，等重试自然恢复；此期间该功能视为无卡。
+
+**状态**
+
+- 不修复（保留决策记录，后续版本按上述四层方案处理）。
+
+### 9.16 DroneX AP+RID 下 webui 期间堆谷底约 10K（不修改）
+
+**现象**
+
+- AP 模式 + 手机连 AP + 同时接收 RID 时，访问 webui 期间 free heap 短时跌到约 10K；AP 未断开，浏览器断开后完整回收到约 30.5K（最大连续块 18.4K）。
+
+**成因**
+
+- RID 收发本身不分配堆（固定队列 + 静态缓冲），尖峰全部来自 web 侧一次性/并发分配：`/pc` 发送填满 TX 窗口（实测 drop 13.7–16.8K）、`/api/history` 流式响应（最高 23.3K）、前端每 2 秒两条并发轮询（各约 3.5K）、每请求固定开销约 3.5K，另有 `STA up` 一次性 4.7K。
+- 若出现后堆不再回落，再按泄漏处理；本次为“访问期间的低谷”，断开后完整回收。
+
+**风险定性**
+
+- 不是崩溃，也不是泄漏；但同水位下最大连续块常降到 1.5–5K，会触发“历史页空白 / 列表停更 / 页面半截”，与本文档第 8 条已登记的现象同源（同一堆水位下的两个表现）。
+
+**附带观察**
+
+- 本次 `[BLE] init begin heap=` 为 77,892，比 `docs/v1.9.7-DroneX堆水位回退评估.md` 记录的 82,560 低 4,668；地板下移的原因尚未定位，暂只记录数值差异。
+
+**决定**
+
+- 本轮不修改任何 DroneX 代码（红线），留待后续版本统一处理；web 侧限幅、轮询合并、历史接口分页等方案只在后续版本评估，本轮不动手。
+
+**状态**
+
+- 不修改（保留决策记录，后续版本统一处理）。
+
+### 9.17 BLE Spam 的 Swift Pair 在 Surface Pro 6（Windows 11）上不弹窗（系统/驱动侧，固件不改）
+
+**现象**
+
+- 同一固件在台式 Windows 上能正常弹出 Swift Pair 通知，设备出现在蓝牙列表并可继续配对。
+- Surface Pro 6（Windows 11 家庭版，蓝牙为 Marvell AVASTAR 88W8897）上完全不弹通知，但设备同样出现在蓝牙扫描列表里。
+
+**已核实**
+
+- 该机“使用 Swift Pair 发送通知以连接”开关处于打开状态，说明该适配器声明具备 Swift Pair 的硬件 offload 能力，可排除“硬件不支持 Swift Pair”。
+
+**载荷核对**
+
+- 厂商区为 `0x06FF06000300 80` + 设备名，长度字节自洽，厂商区位于主广播包内，广播间隔 20 ms，总长未超过 31 字节，逐字节对照微软 Swift Pair 规范一致，排除载荷格式问题。
+
+**已排除的假设**
+
+- 曾怀疑 3.5–5 s 的地址轮换会压制弹窗；微软文档明确说明轮换会被主机当成新的 Swift Pair 设备重新请求，反而更容易弹，该假设不成立。
+
+**已做的改进**
+
+- 本版把 Swift Pair 在 CHAOS 轮换中的抽样占比从 4.2%（2/48）提高到 25%，按 3.5–5 s 轮换计平均约 17 秒出现一次，便于在不同主机上观察对照。
+
+**决定**
+
+- 判定为该机系统 / 蓝牙驱动的 Swift Pair 模式匹配或通知节流问题，固件侧不再为此改动。
+- 需要继续验证时，换另一台 Windows 主机，或换用 USB 蓝牙适配器做对照。
+
+**状态**
+
+- 不修复（环境问题，保留记录）。
+
+## 10. 相关文档
+
+- 发布说明：[RELEASE-NOTES_1.9.9.md](RELEASE-NOTES_1.9.9.md)
+- 开发经验：[DEV-NOTES_ESP32-DIV_HaleHound与Drone实现说明.md](DEV-NOTES_ESP32-DIV_HaleHound与Drone实现说明.md)
+- README：[README.md](README.md)

@@ -6,7 +6,7 @@
 
   <h3>Multi-band wireless research platform &mdash; SilentFOX Edition</h3>
 
-  <p><strong>Firmware v1.9.8 &middot; DroneX 2.2.0 &middot; ESP32-S3</strong></p>
+  <p><strong>Firmware v1.9.9 &middot; DroneX 2.2.0 &middot; ESP32-S3</strong></p>
 
   <p>
     <a href="https://github.com/silentfox2023/ESP32-DIV/releases/latest"><img src="https://img.shields.io/github/v/release/silentfox2023/ESP32-DIV?color=orange&label=firmware" alt="Latest firmware release"/></a>
@@ -56,6 +56,40 @@ This SilentFOX edition adds a dedicated **drone Remote ID (RID)** toolchain, inc
 - **DroneX: continuous monitoring on device and in a browser.** DroneX runs continuous BLE + Wi-Fi Remote ID detection, tracks and alerts on targets, keeps black/white lists and SD track logs, and serves mobile `/m` and PC `/pc` dashboards over its own hotspot; the DroneRX phone app mirrors the view. Dynamic JSON streaming uses 2 KB chunks again, keeping large target and track lists responsive.
 
 ---
+
+## What's new in v1.9.9
+
+**Fixed**
+
+- **Captive Portal: custom templates no longer lose credentials.** A template that omits `method=POST`, or whose `action` points at any path other than `/login`, is now handled as a submission as long as the request carries a non-empty `username` or `password`; the entry is written to EEPROM and appended to `captured.csv`. Previously it fell through to the not-found handler and was answered with a 302 back to the login page.
+- **Captive Portal: empty submissions are not stored.** When both fields are empty — the non-form POSTs WeChat sends to `/mmtls/*` are the common case — nothing is written to EEPROM and nothing is appended to `captured.csv`, so blank records no longer fill up the credential slots. The login-success page is still returned.
+- **Captive Portal: credential slots 20 → 19.** The 20th record's storage used to overlap the counter byte, so saving a 20th entry overwrote the count and the count no longer matched the records after a reboot. The counter and the 19 records no longer overlap.
+- **Ninebot.** Entering no longer quits at once: the page consumes any key still held (up to 1.5 s), so holding SELECT to enter does not bounce straight back out. Rows select on the press edge with a 250 ms debounce (pressing the same row again runs the read-only connect), and the 16 px strip under the title bar is cleared on redraw so 8 px of stale characters no longer overlap the status text.
+- **BLE Spam: one press, one action.** The top icons latch until release, so a long press no longer switches twice.
+- **WDG upload.** Upload reads `ESP.getMaxAllocHeap()` first and, below 32 KB, reports `Not enough contiguous RAM. Return to main menu, reboot, retry upload.` before scanning is paused or Wi-Fi is touched. Failures now state whether the link is at fault (`WiFi/DNS: cannot reach wdgwars.pl`) or the handshake (`TLS handshake failed, maxHeap=<current maxAllocHeap>`).
+- **Wi-Fi menu: BLE Rubber Ducky no longer crashes on exit / re-entry.** The HID services stay resident — `exit()` no longer deletes the device or removes services. NimBLE 1.4.2 deletes asynchronously inside `resetGATT()`, so the old teardown left a stale 1812 behind, re-entry built a second set of same-UUID services, and the second exit crashed walking the freed service tree.
+- **Sub-GHz Replay: full redraw after every screen clear.** The cached UI state is invalidated on all `fillScreen` paths, so the waterfall and interface come back instead of only the status bar refreshing.
+- **Wi-Fi menu: Probe Request Flood works again.** Beacon-style pacing (≤10 frames per burst, 1 ms apart, 50 ms tick — the old 40-frame burst drained the driver's ~40–50-frame management TX pool that refills at only ~15 frames/240 ms), a unique random source MAC per frame, stop-and-step-back on 257 with give-up only after 150 all-257 ticks, bring-up checks (AP netif, RAM storage, coexistence fallback), and a new on-screen self-proof counter `RSP: n (all m)`. A drained TX pool is no longer misreported as `Radio unusable`, and the rate readout no longer wraps.
+- **Wi-Fi menu: Beacon Spammer 257 branch.** 257 (`ESP_ERR_NO_MEM`) is counted and logged separately with a per-entry cap, the spammer settles 80 ms after AP bring-up, and failed rounds wait extra ticks so the driver can reclaim management frames.
+- **HaleHound Stations: the Wi-Fi driver is reclaimed on exit (~32 KB).** `teardown()` restores the scan-time RF isolation before settling the session mode, so `releaseIfIdle()` finally passes its four gates after a cold-boot entry; each gate logs its rejection values under `VERBOSE,1`.
+- **HaleHound Auth Flood works again.** Fresh random source MAC per frame (APs dropped the fixed virtual-MAC pool), the channel set once at start with a read-back check, and RSP counters rewritten to match the target AP's own auth frames; the stats line now reads `RSP:x/y`.
+- **HaleHound 2.4 GHz Spectrum: no longer boots the BLE stack itself.** The advertiser count is only taken when the stack is already up (booting it costs ~72 KB resident plus a 43 KB largest-block loss for a 2 s scan); otherwise the page shows `BLE: n/a (BT off)`.
+- **Full Spectrum: entering directly no longer freezes the device.** The entry converges the shared SPI bus and pre-checks CC1101 presence; when the chip is absent the screen shows `No CC1101` and the WiFi+nRF bands keep working.
+- **BLE Jammer: nRF24 init takes over the shared SPI bus first.** CS/CE lines are forced idle before probing (radio #3 shares GPIO21/GPIO14 with the IR receiver, whose weak pull-up left the chip selected), with 3 retries per radio and failure diagnostics.
+- **DroneX `/pc`: map layer ghosts fixed.** Same-key old drone/pilot layers are removed before new ones are created, so a dual-link (Wi-Fi + BLE) target no longer leaves unremovable markers on the map; the compressed page was regenerated.
+
+**Improved**
+
+- **CHAOS rotation rate.** The readout is a 4 s sliding window of four 1 s buckets summed to rotations per minute, so it no longer jumps between 0 and 60 and tracks the real cadence.
+- **Swift Pair share 4.2% → 25%.** Swift Pair is weighted separately during CHAOS rotation; with a 3.5–5 s rotation it now appears roughly every 17 seconds, which makes the Windows prompt easy to observe.
+- **Ineffective `addServiceUUID` call removed.** It did nothing because the following `setAdvertisementData()` takes over the payload, but it accumulated UUIDs on every advertise start/stop and slowly ate heap over repeated cycles.
+- **Diagnostics.** `VERBOSE,1` now adds three `[CP]` lines (submission, unmatched request, skipped empty submission, each with URI and argument count), `[WDG]` lines (gate decision, environment before and after connecting, connect result), `[PROBE-TX]` per-tick and exit summaries (ok/nomem/rsp/rspAll/internal/DMA headroom), `[BleJammer]` per-radio init failure diagnostics and `[HH][wifi]` release-gate rejection lines. Release builds keep `VERBOSE,0`, so they stay off.
+
+**Build and documentation**
+
+- **non_compat is built with `CDCOnBoot=default`.** Boards in this variant route their console through the CP2102 bridge and do not expose native USB; compat keeps `CDCOnBoot=cdc`, and those two options are the only build difference besides the pin macros.
+- **Variant table is now a three-row matrix** (compat / non_compat / development default) listing microSD CS, IR TX, USB form and `CDCOnBoot`. The old claim that a wrong variant only breaks SD/IR is corrected: a wrong `CDCOnBoot` leaves the serial console blank, and non_compat's GPIO 20 collides with native USB D+, so a native-USB board stops enumerating and looks bricked although the firmware runs.
+- **KNOWN-ISSUES gains 9.14–9.17:** Fast Pair on some Android models (phone-side), microSD remount after hot-swap (not fixed), the ~10K heap floor while the web UI is used under DroneX AP + RID (not changed), and Swift Pair on a Surface Pro 6 running Windows 11 (system/driver side, firmware unchanged). A new `docs/2.0.0-规划.md` files the 2.0.0 scope separately.
 
 ## What's new in v1.9.8
 
@@ -858,40 +892,44 @@ Firmware binaries are published on the [Releases](https://github.com/silentfox20
 
 ### Firmware variants
 
-v1.9.8 is published in two pin-compatible variants built from the same source. Only the microSD chip-select and IR transmitter pins differ:
+v1.9.9 is published in two pin-compatible variants built from the same source. The microSD chip-select and IR transmitter pins differ, and the USB/CDC board options must differ with them — the two boards do not expose USB the same way:
 
-| Variant | microSD CS | IR TX | When to use |
-| --- | --- | --- | --- |
-| **compat** | GPIO 10 | GPIO 14 | Default for ESP32-DIV V2 hardware with the standard wiring; start here. |
-| **non_compat** | GPIO 20 | GPIO 10 | Use when the microSD card or IR transmitter is wired to the alternative pins (some board revisions and DIY builds). |
+| Variant | microSD CS | IR TX | USB | `CDCOnBoot` | Use on |
+| --- | --- | --- | --- | --- | --- |
+| **compat** | GPIO 10 | GPIO 14 | Native USB (`USBMode=hwcdc`); D-/D+ reach the connector | `cdc` (Enabled) | ESP32-DIV V2 hardware with the standard wiring and a working native USB port; start here. |
+| **non_compat** | GPIO 20 | GPIO 10 | CP2102 USB-UART bridge; D-/D+ are not routed to the connector | `default` (Disabled, CDC off) | Boards wired to the alternative pins, whose console is the CP2102 port rather than native USB. |
+| Development default (not published) | GPIO 10 | GPIO 46 | Native USB (`USBMode=hwcdc`) | `cdc` (Enabled) | Local test boards only: built with no pin overrides, i.e. the `BOARD_ESP32_DIV_V2` defaults in `shared.h`. Never a release asset. |
 
-If you are unsure, flash **compat** first. A wrong variant usually shows up as a missing SD card or a non-working IR transmitter, not as a boot failure.
+If you are unsure, flash **compat** first. Both the pins and the CDC option have to match the board:
+
+- Building non_compat with `CDCOnBoot=cdc` leaves `Serial` on the native USB peripheral, which has no connector on that board, so the firmware runs but the serial console stays blank.
+- non_compat drives GPIO 20, which is the native USB D+ line on boards that do use native USB. Such a board still boots normally and download mode still works, but the computer no longer enumerates the device — it looks bricked although the firmware is running.
 
 ### Release files
 
 | File | Purpose | Flash address |
 | --- | --- | --- |
-| [`ESP32-DIV-V2-v1.9.8-compat-full.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.8/ESP32-DIV-V2-v1.9.8-compat-full.bin) | **Recommended (compat).** Complete image: bootloader, partition table (two application slots), OTA data, and application | `0x0` |
-| [`ESP32-DIV-V2-v1.9.8-non_compat-full.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.8/ESP32-DIV-V2-v1.9.8-non_compat-full.bin) | **Recommended (non_compat).** Complete image for the alternative SD/IR wiring | `0x0` |
-| [`ESP32-DIV-V2-v1.9.8-compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.8/ESP32-DIV-V2-v1.9.8-compat-app.bin) | compat application image only, for a device that already has the two-slot layout | `0x10000` |
-| [`ESP32-DIV-V2-v1.9.8-non_compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.8/ESP32-DIV-V2-v1.9.8-non_compat-app.bin) | non_compat application image only, for a device that already has the two-slot layout | `0x10000` |
-| [`sha256sums.txt`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.8/sha256sums.txt) | SHA-256 checksums for every build artifact | - |
-| [`DroneRX.apk`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.8/DroneRX.apk) | DroneX phone app (Android companion app) | - |
+| [`ESP32-DIV-V2-v1.9.9-compat-full.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.9/ESP32-DIV-V2-v1.9.9-compat-full.bin) | **Recommended (compat).** Complete image: bootloader, partition table (two application slots), OTA data, and application | `0x0` |
+| [`ESP32-DIV-V2-v1.9.9-non_compat-full.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.9/ESP32-DIV-V2-v1.9.9-non_compat-full.bin) | **Recommended (non_compat).** Complete image for the alternative SD/IR wiring | `0x0` |
+| [`ESP32-DIV-V2-v1.9.9-compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.9/ESP32-DIV-V2-v1.9.9-compat-app.bin) | compat application image only, for a device that already has the two-slot layout | `0x10000` |
+| [`ESP32-DIV-V2-v1.9.9-non_compat-app.bin`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.9/ESP32-DIV-V2-v1.9.9-non_compat-app.bin) | non_compat application image only, for a device that already has the two-slot layout | `0x10000` |
+| [`sha256sums.txt`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.9/sha256sums.txt) | SHA-256 checksums for every build artifact | - |
+| [`DroneRX.apk`](https://github.com/silentfox2023/ESP32-DIV/releases/download/v1.9.9/DroneRX.apk) | DroneX phone app (Android companion app) | - |
 
 ### esptool
 
 Complete image (recommended for a new device, after a full erase, or to restore a device that cannot update itself):
 
 ```
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.8-compat-full.bin
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.8-non_compat-full.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.9-compat-full.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x0 ESP32-DIV-V2-v1.9.9-non_compat-full.bin
 ```
 
 Application-only update (device must already use the `default_8MB` two-slot layout):
 
 ```
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.8-compat-app.bin
-esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.8-non_compat-app.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.9-compat-app.bin
+esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x10000 ESP32-DIV-V2-v1.9.9-non_compat-app.bin
 ```
 
 ### Repository tools
@@ -903,7 +941,7 @@ The `tools/` directory contains build and distribution helpers:
 | `tools/esp32-div-flasher/` | Desktop flasher with bundled ESP32 / ESP32-S3 images |
 | `tools/esp32/`, `tools/esp32s3/` | Bootloader, partition table, ELF and MAP build artifacts per target |
 | `tools/flash_download_tool_3.9.5.zip` | Espressif Flash Download Tool |
-| `DroneRX.apk` (release asset) | DroneX phone app; the v1.9.8 source archive also bundles the same package as `tools/dronerxapp` |
+| `DroneRX.apk` (release asset) | DroneX phone app; the v1.9.9 source archive also bundles the same package as `tools/dronerxapp` |
 
 Flashing from **Arduino IDE** works as well: enable **Erase All Flash Before Sketch Upload** and select the 16 MB flash size with the two-OTA-slot partition scheme used by this release.
 
@@ -917,13 +955,19 @@ The official binaries are built with these board options:
 | `PartitionScheme` | `default_8MB` | Two application slots, required for Web OTA and SD Card Update |
 | `PSRAM` | `disabled` | **Must stay disabled.** `PSRAM=opi` claims GPIO33-37, including the display's GPIO35/36/37, and the device boots to a white screen |
 | `USBMode` | `hwcdc` | USB CDC console |
-| `CDCOnBoot` | `cdc` / **Enabled** | With `CDCOnBoot` disabled, `Serial` falls back to UART0 and the USB console shows no log output |
+| `CDCOnBoot` | `cdc` (compat) / `default` (non_compat) | With `CDCOnBoot` disabled, `Serial` falls back to UART0, so compat must enable it to reach the native USB console; non_compat boards do not expose native USB and must disable it so `Serial` lands on the CP2102 bridge |
 | `FlashMode` | `dio` | QIO can produce a white screen on this hardware |
 
-FQBN:
+FQBN, compat (native USB):
 
 ```
 esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=default_8MB,PSRAM=disabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio
+```
+
+FQBN, non_compat (CP2102 console, add `-DSD_CS=20 -DIR_TX_PIN=10`):
+
+```
+esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=default_8MB,PSRAM=disabled,USBMode=hwcdc,CDCOnBoot=default,FlashMode=dio
 ```
 
 ### Flash Download Tool
@@ -992,7 +1036,7 @@ Both `app0` and `app1` are required for in-device updates. Writing only the appl
 
 ## Known limitations
 
-The full v1.9.8 backlog, including current assessment and next-version plans, is tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+The full v1.9.9 backlog, including current assessment and next-version plans, is tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 - **Single radio:** Wi-Fi and BLE features are mutually exclusive while active. A STA connection locks the radio to the router channel, so full-channel Wi-Fi RID scanning is unavailable in STA mode.
 - **STA and Wi-Fi RID:** while STA is connected, promiscuous sniffing stays enabled but the radio is locked to the router channel. Only Wi-Fi RID beacons on that channel are received; BLE RID detection continues normally. Use the DroneX hotspot (AP) for full-channel Wi-Fi RID detection.
@@ -1027,7 +1071,7 @@ The full v1.9.8 backlog, including current assessment and next-version plans, is
 Two causes. If you flashed a binary built from source, make sure the build used **PSRAM=disabled** — with `PSRAM=opi` the PSRAM claims GPIO35/36/37, which the display uses, so the panel stays white. Also use **DIO** flash mode, not QIO or QOUT. If the screen is fine but the USB console stays silent, rebuild with **CDCOn Boot=Enabled** (`CDCOnBoot=cdc`); otherwise `Serial` goes to UART0.
 
 **Web OTA reboots immediately after pressing Update, and the device comes back on the old firmware.**
-The device has a single-slot partition table, so the update has nowhere valid to write. Web OTA and SD Card Update cannot fix this themselves. Flash `ESP32-DIV-V2-v1.9.8-compat-full.bin` (or the `non_compat` image for the alternative wiring) at `0x0` once (or upload from Arduino IDE with **Erase All Flash Before Sketch Upload** enabled); afterwards in-device updates work normally. See [Flashing](#flashing).
+The device has a single-slot partition table, so the update has nowhere valid to write. Web OTA and SD Card Update cannot fix this themselves. Flash `ESP32-DIV-V2-v1.9.9-compat-full.bin` (or the `non_compat` image for the alternative wiring) at `0x0` once (or upload from Arduino IDE with **Erase All Flash Before Sketch Upload** enabled); afterwards in-device updates work normally. See [Flashing](#flashing).
 
 **HaleHound or DroneX shows a license page.**
 The device MAC is not in the HaleHound allowlist, or the DroneX license is missing. More > Drone no longer requires a license; HaleHound uses the MAC allowlist and DroneX uses a separate ECDSA license.
